@@ -1,0 +1,895 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Maths Tutoring with Rochelle · Demo</title>
+<meta name="description" content="Demo of a maths tutoring booking page with a tutor view, built by Northbound Web.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,500;0,600;1,500;1,600&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: a squared-paper exercise-book page with a red double margin. Parents work down one numbered column (lesson, day, time, details) and get a boxed answer at the end; the tutor gets a sticky tab bar over the same page. */
+:root{
+  --bg:#f5f7f2; --grid:rgba(52,96,160,.085); --surface:#ffffff; --ink:#1c2a5e; --on-ink:#ffffff; --muted:#5a6482; --rule:#d5dbe6;
+  --margin:#cf4741; --mark:#ffe94a; --mark-ink:#1c2a5e; --soft:rgba(28,42,94,.055);
+  --ok:#1d7549; --ok-soft:rgba(29,117,73,.11); --warn:#975b06; --warn-soft:rgba(214,150,30,.15); --bad:#bb3428; --bad-soft:rgba(187,52,40,.08);
+  --wa:#1d8a4b;
+  --display:"STIX Two Text","Cambria Math",Cambria,Georgia,serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#17201c; --grid:rgba(232,238,228,.045); --surface:#202a25; --ink:#eef2e9; --on-ink:#17201c; --muted:#a2afa5; --rule:#33413a;
+  --margin:#ee8a7d; --mark:#e8d74c; --mark-ink:#17201c; --soft:rgba(238,242,233,.06);
+  --ok:#80d3a3; --ok-soft:rgba(128,211,163,.13); --warn:#e7b45e; --warn-soft:rgba(231,180,94,.14); --bad:#f0897c; --bad-soft:rgba(240,137,124,.12);
+  --wa:#1d8a4b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#17201c; --grid:rgba(232,238,228,.045); --surface:#202a25; --ink:#eef2e9; --on-ink:#17201c; --muted:#a2afa5; --rule:#33413a;
+  --margin:#ee8a7d; --mark:#e8d74c; --mark-ink:#17201c; --soft:rgba(238,242,233,.06);
+  --ok:#80d3a3; --ok-soft:rgba(128,211,163,.13); --warn:#e7b45e; --warn-soft:rgba(231,180,94,.14); --bad:#f0897c; --bad-soft:rgba(240,137,124,.12);
+  --wa:#1d8a4b; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background-color:var(--bg);color:var(--ink);font:16px/1.55 var(--body);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 40px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{position:relative;max-width:860px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.wrap>*{min-width:0}
+@media (min-width:780px){
+  .wrap{padding-left:52px}
+  .wrap::before{content:"";position:absolute;left:18px;top:-14px;bottom:-40px;width:1px;background:var(--margin);box-shadow:4px 0 0 var(--margin);opacity:.75}
+}
+p{margin:0}
+h1,h2,h3{margin:0;text-wrap:balance}
+h1{font:italic 600 clamp(38px,8.5vw,60px)/1.02 var(--display);letter-spacing:-.01em}
+h2{font:600 clamp(26px,5vw,32px)/1.1 var(--display)}
+h3{font:700 18px/1.3 var(--body)}
+.eyebrow,.meta{font:500 11px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.lede{color:var(--muted);max-width:58ch;font-size:17px}
+.mono{font-family:var(--mono);font-size:13px;letter-spacing:.02em}
+.muted{color:var(--muted)} .small{font-size:14px}
+.stack{display:grid;gap:12px;min-width:0} .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.between{display:flex;justify-content:space-between;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.section{display:grid;gap:14px;padding-top:18px;border-top:1.5px solid var(--ink)}
+.hair{border-top:1px solid var(--rule);padding-top:12px}
+
+/* top bar */
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tabbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background:var(--bg);margin:-6px 0 0;border-bottom:1px solid var(--rule)}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font:600 15px var(--body);padding:12px 10px 9px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.tab[aria-current="page"]{color:var(--ink);border-bottom-color:var(--margin)}
+.count{min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--bad);color:#fff;font:600 11px/19px var(--body);text-align:center}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--bad);display:inline-block;flex:none}
+.status{padding:10px 14px;border-radius:10px;background:var(--warn-soft);border:1px solid var(--warn);font-size:14px}
+
+/* hero */
+.hero{display:grid;gap:10px;padding-top:4px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin-top:8px;background:var(--rule);border:1.5px solid var(--ink);border-radius:14px;overflow:hidden}
+.fact:last-child:nth-child(odd){grid-column:1/-1}
+@media (min-width:640px){.facts{display:flex}.fact{flex:1 1 0;min-width:0}}
+.fact{background:var(--surface);padding:12px 14px 13px;display:grid;gap:3px;align-content:start}
+.fact span{font:500 13px/1.3 var(--body);color:var(--muted)}
+.fact b{font:600 clamp(18px,4.6vw,21px)/1.15 var(--display);color:var(--ink)}
+.fact:first-child b{color:var(--margin)}
+
+/* steps */
+.step{display:flex;gap:10px;align-items:baseline}
+.step b{font:600 15px var(--mono);color:var(--margin);min-width:1.4em}
+@media (min-width:780px){.step{position:relative}.step b{position:absolute;left:-46px;text-align:right;width:30px}}
+
+/* surfaces */
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:16px;display:grid;gap:12px;min-width:0}
+.card.alert{border-color:var(--bad)}
+.card.flat{background:transparent}
+details.card>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-2px) rotate(45deg);margin-left:auto}
+details.card[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+details.card[open]>summary{padding-bottom:12px;border-bottom:1px solid var(--rule)}
+details.plain>summary{cursor:pointer;font-weight:600;color:var(--ink)}
+details.plain[open]>summary{margin-bottom:8px}
+.pill{font:500 11px/1.4 var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.grey{color:var(--muted)}
+.pill.wa{background:var(--ok-soft);color:var(--ok)}
+
+/* controls */
+.btn{border:1.5px solid var(--ink);background:var(--surface);color:var(--ink);padding:10px 16px;border-radius:9px;font:600 15px/1.2 var(--body);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--ink);color:var(--on-ink)} .btn.primary:hover{opacity:.9}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff} .btn.wa:hover{filter:brightness(1.06)}
+.btn.quiet{border-color:var(--rule);background:transparent}
+.btn.danger{border-color:var(--bad);color:var(--bad);background:transparent}
+.btn.small{padding:7px 11px;font-size:14px;border-radius:8px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.5;cursor:default}
+label{display:grid;gap:5px;font-weight:600;font-size:14px;min-width:0}
+label .opt{font-weight:400;color:var(--muted)}
+input,select,textarea{font:400 16px/1.4 var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;width:100%;min-width:0}
+textarea{min-height:90px;resize:vertical;line-height:1.5}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+input:focus,select:focus,textarea:focus{border-color:var(--ink)}
+input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--ink);margin:2px 0 0}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.grid2{display:grid;gap:12px;grid-template-columns:1fr} @media(min-width:560px){.grid2{grid-template-columns:1fr 1fr}}
+.grid3{display:grid;gap:10px;grid-template-columns:1fr 1fr} @media(min-width:560px){.grid3{grid-template-columns:1fr 1fr 1.4fr}}
+.err{color:var(--bad);font-weight:600} .okmsg{color:var(--ok);font-weight:600}
+
+/* lesson choice */
+.types{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.type{border:1.5px solid var(--rule);background:var(--surface);border-radius:12px;padding:14px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;display:grid;gap:3px;align-content:start}
+.type b{font:600 21px/1.15 var(--display);justify-self:start;padding:0 2px}
+.type .price{font:500 13px var(--mono);color:var(--muted)}
+.type[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.type[aria-pressed="true"] b{background:linear-gradient(transparent 52%,var(--mark) 52%,var(--mark) 92%,transparent 92%);color:var(--ink)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .type[aria-pressed="true"] b{background:linear-gradient(transparent 52%,rgba(232,215,76,.45) 52%,rgba(232,215,76,.45) 92%,transparent 92%)}}
+:root[data-theme="dark"] .type[aria-pressed="true"] b{background:linear-gradient(transparent 52%,rgba(232,215,76,.45) 52%,rgba(232,215,76,.45) 92%,transparent 92%)}
+
+/* calendar */
+.calbox{max-width:470px}
+#app{display:grid;gap:22px;align-content:start;min-width:0}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.calhead h3{font:600 22px var(--display)}
+.iconbtn{border:1px solid var(--rule);background:var(--surface);color:var(--ink);width:40px;height:40px;border-radius:9px;cursor:pointer;font-size:18px;line-height:1}
+.iconbtn:disabled{opacity:.35;cursor:default}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.dow{font:500 11px var(--mono);color:var(--muted);text-transform:uppercase;padding-bottom:2px}
+.day{aspect-ratio:1/1;max-width:100%;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);font:500 15px var(--body);font-variant-numeric:tabular-nums;position:relative;opacity:.55}
+.day.has{opacity:1;background:var(--surface);border-color:var(--rule);color:var(--ink);font-weight:700;cursor:pointer}
+.day.has::after{content:attr(data-n);position:absolute;right:5px;bottom:2px;font:500 10px var(--mono);color:var(--margin)}
+.day.today{box-shadow:inset 0 0 0 1.5px var(--muted)}
+.day.sel{background:var(--ink);border-color:var(--ink);color:var(--on-ink)} .day.sel::after{color:var(--on-ink)}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.slot{border:1.5px solid var(--ink);background:var(--surface);color:var(--ink);padding:11px 4px;border-radius:9px;font:600 15px var(--body);font-variant-numeric:tabular-nums;cursor:pointer}
+.slot[aria-pressed="true"]{background:var(--mark);color:var(--mark-ink);border-color:var(--mark-ink)}
+
+/* answer box and notes */
+.answer{border:2px solid var(--ink);border-radius:12px;background:var(--surface);padding:18px;display:grid;gap:12px}
+.answer h2 .there{font-style:normal;color:var(--margin);margin-right:6px}
+.note{border-radius:10px;background:var(--soft);padding:12px 14px;display:grid;gap:8px}
+.warnbox{border:1px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:10px}
+.bank{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0;align-items:center}
+.bank dt{color:var(--muted);font-size:14px}
+.bank dd{margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:500 16px var(--mono);min-width:0;overflow-wrap:anywhere}
+.lesson{border:1px solid var(--rule);border-radius:10px;padding:12px 14px;display:grid;gap:8px;background:var(--surface)}
+.lesson.past{opacity:.7}
+.lesson strong{font-variant-numeric:tabular-nums}
+.ref{font:500 13px var(--mono);letter-spacing:.02em}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--rule);background:var(--surface);color:var(--ink);padding:6px 12px;border-radius:999px;font:500 14px var(--body);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.lt{border:1px solid var(--rule);border-radius:10px;padding:12px;display:grid;gap:10px}
+.tr{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:end} @media(max-width:480px){.tr{grid-template-columns:1fr 1fr}}
+.terms{font-size:14px;color:var(--muted);display:grid;gap:6px}
+.terms p{white-space:pre-line}
+.skel{color:var(--muted);padding:28px 0}
+
+/* maker's mark */
+.nbw{display:flex;align-items:center;justify-content:center;gap:10px;padding-top:26px;color:var(--muted);font:500 10.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;flex-wrap:wrap;text-align:center}
+.nbm{position:relative;display:inline-block;width:30px;aspect-ratio:620/271;flex:none}
+.nbm i{position:absolute;inset:0}
+.nbm .nb-sun{background:var(--margin)} .nbm .nb-main{background:var(--ink)}
+.nbw b{font-weight:600;color:var(--ink);letter-spacing:.16em}
+.nbw .ver{opacity:.7}
+.fine{margin:-12px auto 0;max-width:52ch;text-align:center;color:var(--muted);font:400 11.5px/1.5 var(--body);opacity:.85}
+.pv{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--rule);box-shadow:0 6px 22px rgba(20,30,60,.16)}
+.pv>span{font:500 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:0 8px 0 10px}
+.pv button{border:0;background:none;color:var(--ink);font:600 13.5px var(--body);padding:8px 13px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.pv button[aria-pressed="true"]{background:var(--ink);color:var(--on-ink)}
+body.haspv{padding-bottom:84px}
+
+/* Northbound intro, on this page's squared paper: sun rises, mark wipes up from the baseline, wordmark settles, the credit lands last, then the sheet lifts north. Tap to skip. */
+#nbi{position:fixed;inset:0;z-index:200;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;color:var(--ink);overflow:hidden;cursor:pointer;animation:nbiLift .9s cubic-bezier(.7,0,.2,1) 4.1s forwards}
+#nbi::before{content:"";position:absolute;top:0;bottom:0;left:max(18px,calc(50% - 300px));width:1px;background:var(--margin);box-shadow:4px 0 0 var(--margin);opacity:.6}
+#nbi.go{animation:nbiLift .6s cubic-bezier(.7,0,.2,1) forwards}
+.nbi-stage{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:16px}
+.nbi-logo{position:relative;width:min(56vw,240px);aspect-ratio:620/271}
+.nbi-logo i{position:absolute;inset:0}
+.nbi-sun{background:var(--margin);opacity:0;transform:translateY(22px);animation:nbiUp 1s cubic-bezier(.2,.8,.2,1) .3s forwards}
+.nbi-main{background:var(--ink);clip-path:inset(100% 0 0 0);animation:nbiWipe 1.2s cubic-bezier(.2,.8,.2,1) .9s forwards}
+.nbi-word{display:block;width:min(68vw,290px);aspect-ratio:760/123;background:var(--ink);opacity:0;transform:translateY(12px);animation:nbiUp .9s cubic-bezier(.2,.8,.2,1) 1.9s forwards}
+.nbi-foot{display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;transform:translateY(8px);animation:nbiUp .7s ease 2.7s forwards}
+.nbi-cap{font:500 11px var(--mono);letter-spacing:.3em;padding-left:.3em;text-transform:uppercase;color:var(--muted);text-align:center}
+.nbi-cap b{font-weight:600;color:var(--ink)}
+.nbi-prog{width:96px;height:1px;background:var(--rule);overflow:hidden}
+.nbi-prog::after{content:"";display:block;height:100%;background:var(--margin);transform:scaleX(0);transform-origin:left;animation:nbiBar 3.8s linear forwards}
+.nbi-skip{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font:500 10px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);opacity:.7}
+@keyframes nbiUp{to{opacity:1;transform:none}}
+@keyframes nbiWipe{to{clip-path:inset(0 0 0 0)}}
+@keyframes nbiBar{to{transform:scaleX(1)}}
+@keyframes nbiLift{to{transform:translateY(-100%)}}
+#nbi.still,#nbi.still *,#nbi.still .nbi-prog::after{animation:none!important;opacity:1!important;transform:none!important;clip-path:none!important}
+#nbi.still.go{display:none}
+@media (prefers-reduced-motion:no-preference){.tab,.slot,.day,.type,.btn{transition:background-color .12s,color .12s,border-color .12s}}
+</style>
+
+<script>
+/* Demo runtime: stands in for the Claude page database with sample data held in this tab only. Nothing is sent or saved. */
+window.NB_DEMO=true;
+window.claude=(()=>{
+  const SEED={"customers/demo1": {"parent": "Priya Sharma", "phone": "07700 900123", "email": "priya.sharma@example.com", "students": [{"name": "Aarav", "year": "Year 11"}], "stage": "active", "notes": "AQA Higher, aiming for a 7. Weak spots: algebraic fractions, vectors.", "uids": ["demo-u1"], "monthly": false, "createdAt": "2026-11-26T20:30:00.000Z", "demo": true}, "customers/demo2": {"parent": "Mark Davies", "phone": "07700 900456", "email": "mark.davies@example.com", "students": [{"name": "Ellie", "year": "Year 9"}], "stage": "active", "notes": "Weekly Tuesday online lesson. Billed monthly.", "uids": [], "monthly": true, "createdAt": "2026-11-20T10:00:00.000Z", "demo": true}, "customers/demo3": {"parent": "Grace Okafor", "phone": "07700 900789", "email": "", "students": [{"name": "Daniel", "year": "Year 13"}], "stage": "trial", "notes": "A level Edexcel. Moved trial from Saturday to Wednesday.", "uids": ["demo-u3"], "monthly": false, "createdAt": "2026-11-30T17:40:00.000Z", "demo": true}, "customers/demo4": {"parent": "Hannah Clarke", "phone": "07700 900321", "email": "hannah.clarke@example.com", "students": [{"name": "Mia", "year": "Year 6"}], "stage": "enquiry", "notes": "11+ prep enquiry. Wants Saturday mornings from January.", "uids": [], "monthly": false, "createdAt": "2026-12-04T19:12:00.000Z", "demo": true}, "customers/demo5": {"parent": "Tom Hughes", "phone": "07700 900987", "email": "", "students": [{"name": "Jake", "year": "Year 10"}], "stage": "paused", "notes": "Paused over Christmas, back in January.", "uids": [], "monthly": false, "createdAt": "2026-11-23T12:00:00.000Z", "demo": true}, "bookings/demo-u1": {"items": {"ldemo01": {"date": "2026-12-03", "min": 1020, "minutes": 60, "typeId": "t2", "typeName": "In-person lesson", "mode": "in-person", "pricePence": 4000, "ref": "MATHS-D7K2P", "student": "Aarav", "year": "Year 11", "parent": "Priya Sharma", "phone": "07700 900123", "email": "priya.sharma@example.com", "note": "AQA Higher. Algebraic fractions please.", "status": "booked", "source": "online", "agreedAt": "2026-11-26T20:11:00.000Z", "createdAt": "2026-11-26T20:11:00.000Z", "demo": true}, "ldemo02": {"date": "2026-12-07", "min": 1020, "minutes": 60, "typeId": "t2", "typeName": "In-person lesson", "mode": "in-person", "pricePence": 4000, "ref": "MATHS-H4WQ9", "student": "Aarav", "year": "Year 11", "parent": "Priya Sharma", "phone": "07700 900123", "email": "priya.sharma@example.com", "note": "", "status": "booked", "source": "online", "agreedAt": "2026-12-01T18:40:00.000Z", "createdAt": "2026-12-01T18:40:00.000Z", "demo": true}, "ldemo03": {"date": "2026-12-10", "min": 1020, "minutes": 60, "typeId": "t2", "typeName": "In-person lesson", "mode": "in-person", "pricePence": 4000, "ref": "MATHS-R8MZT", "student": "Aarav", "year": "Year 11", "parent": "Priya Sharma", "phone": "07700 900123", "email": "priya.sharma@example.com", "note": "", "status": "booked", "source": "online", "agreedAt": "2026-12-05T21:02:00.000Z", "createdAt": "2026-12-05T21:02:00.000Z", "demo": true}}}, "bookings/c_demo2": {"items": {"ldemo04": {"date": "2026-12-01", "min": 960, "minutes": 60, "typeId": "t1", "typeName": "Online lesson", "mode": "online", "pricePence": 3500, "ref": "MATHS-B3XNV", "student": "Ellie", "year": "Year 9", "parent": "Mark Davies", "phone": "07700 900456", "email": "mark.davies@example.com", "note": "", "status": "booked", "source": "tutor", "agreedAt": "2026-11-20T10:00:00.000Z", "createdAt": "2026-11-20T10:00:00.000Z", "demo": true}, "ldemo05": {"date": "2026-12-08", "min": 960, "minutes": 60, "typeId": "t1", "typeName": "Online lesson", "mode": "online", "pricePence": 3500, "ref": "MATHS-C6TJA", "student": "Ellie", "year": "Year 9", "parent": "Mark Davies", "phone": "07700 900456", "email": "mark.davies@example.com", "note": "", "status": "booked", "source": "tutor", "agreedAt": "2026-11-20T10:00:00.000Z", "createdAt": "2026-11-20T10:00:00.000Z", "demo": true}, "ldemo06": {"date": "2026-12-15", "min": 960, "minutes": 60, "typeId": "t1", "typeName": "Online lesson", "mode": "online", "pricePence": 3500, "ref": "MATHS-F9PLE", "student": "Ellie", "year": "Year 9", "parent": "Mark Davies", "phone": "07700 900456", "email": "mark.davies@example.com", "note": "", "status": "booked", "source": "tutor", "agreedAt": "2026-11-20T10:00:00.000Z", "createdAt": "2026-11-20T10:00:00.000Z", "demo": true}}}, "bookings/demo-u3": {"items": {"ldemo07": {"date": "2026-12-05", "min": 600, "minutes": 30, "typeId": "t3", "typeName": "Trial lesson", "mode": "online", "pricePence": 1500, "ref": "MATHS-K2VGS", "student": "Daniel", "year": "Year 13", "parent": "Grace Okafor", "phone": "07700 900789", "email": "", "note": "", "status": "cancelled", "source": "online", "agreedAt": "2026-11-30T17:25:00.000Z", "createdAt": "2026-11-30T17:25:00.000Z", "demo": true, "cancelledBy": "family", "cancelledAt": "2026-12-02T08:15:00.000Z"}, "ldemo08": {"date": "2026-12-09", "min": 1080, "minutes": 30, "typeId": "t3", "typeName": "Trial lesson", "mode": "online", "pricePence": 1500, "ref": "MATHS-N5YHU", "student": "Daniel", "year": "Year 13", "parent": "Grace Okafor", "phone": "07700 900789", "email": "", "note": "Edexcel A level, pure and stats.", "status": "booked", "source": "online", "agreedAt": "2026-12-02T08:16:00.000Z", "createdAt": "2026-12-02T08:16:00.000Z", "demo": true}}}, "bookings/demo-visitor": {"items": {"ldemo09": {"date": "2026-12-12", "min": 600, "minutes": 60, "typeId": "t1", "typeName": "Online lesson", "mode": "online", "pricePence": 3500, "ref": "MATHS-W7QDF", "student": "Ruby", "year": "Year 8", "parent": "Leanne Price", "phone": "07700 900654", "email": "leanne.price@example.com", "note": "Struggling with fractions and negative numbers.", "status": "booked", "source": "online", "agreedAt": "2026-12-06T09:47:00.000Z", "createdAt": "2026-12-06T09:47:00.000Z", "demo": true}}}, "bookings/c_demo5": {"items": {"ldemo10": {"date": "2026-11-30", "min": 1080, "minutes": 60, "typeId": "t2", "typeName": "In-person lesson", "mode": "in-person", "pricePence": 4000, "ref": "MATHS-Z4MRB", "student": "Jake", "year": "Year 10", "parent": "Tom Hughes", "phone": "07700 900987", "email": "", "note": "", "status": "booked", "source": "tutor", "agreedAt": "2026-11-23T12:00:00.000Z", "createdAt": "2026-11-23T12:00:00.000Z", "demo": true}}}, "days/2026-11-30": {"blocks": [{"id": "ldemo10", "s": 1080, "e": 1140}]}, "days/2026-12-01": {"blocks": [{"id": "ldemo04", "s": 960, "e": 1020}]}, "days/2026-12-03": {"blocks": [{"id": "ldemo01", "s": 1020, "e": 1080}]}, "days/2026-12-07": {"blocks": [{"id": "ldemo02", "s": 1020, "e": 1080}]}, "days/2026-12-08": {"blocks": [{"id": "ldemo05", "s": 960, "e": 1020}]}, "days/2026-12-09": {"blocks": [{"id": "ldemo08", "s": 1080, "e": 1110}]}, "days/2026-12-10": {"blocks": [{"id": "ldemo03", "s": 1020, "e": 1080}]}, "days/2026-12-12": {"blocks": [{"id": "ldemo09", "s": 600, "e": 660}]}, "days/2026-12-15": {"blocks": [{"id": "ldemo06", "s": 960, "e": 1020}]}, "paid/MATHS-D7K2P": {"pence": 4000, "at": "2026-12-01T09:00:00.000Z", "method": "transfer", "demo": true}, "paid/MATHS-H4WQ9": {"pence": 4000, "at": "2026-12-01T09:00:00.000Z", "method": "transfer", "demo": true}, "paid/MATHS-B3XNV": {"pence": 0, "at": "2026-12-01T09:00:00.000Z", "method": "monthly", "demo": true}, "paid/MATHS-C6TJA": {"pence": 0, "at": "2026-12-01T09:00:00.000Z", "method": "monthly", "demo": true}, "paid/MATHS-F9PLE": {"pence": 0, "at": "2026-12-01T09:00:00.000Z", "method": "monthly", "demo": true}, "paid/MATHS-Z4MRB": {"pence": 4000, "at": "2026-12-01T09:00:00.000Z", "method": "transfer", "demo": true}, "settings/main": {"tutorName": "Rochelle", "whatsapp": "07700 900111", "email": "rochelle@example.com", "siteUrl": "", "bank": {"name": "R Example", "sort": "00-00-00", "acct": "00000000"}}}, BASE='2026-12-06';
+  const pad=n=>String(n).padStart(2,'0'), iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+  const t=new Date(); t.setHours(0,0,0,0); const off=Math.round((t-parse(BASE))/864e5);
+  const sh=s=>{const d=parse(s); d.setDate(d.getDate()+off); return iso(d)};
+  const shT=s=>{const d=new Date(s); d.setDate(d.getDate()+off); return d.toISOString()};
+  const store=new Map();
+  for (const [p,v] of Object.entries(SEED)){
+    const d=JSON.parse(JSON.stringify(v));
+    if(p.startsWith('days/')){ store.set('days/'+sh(p.slice(5)),d); continue; }
+    if(p.startsWith('bookings/')) for(const it of Object.values(d.items)){ it.date=sh(it.date); for(const k of ['createdAt','agreedAt','cancelledAt']) if(it[k]) it[k]=shT(it[k]); }
+    if(p.startsWith('customers/')&&d.createdAt) d.createdAt=shT(d.createdAt);
+    if(p==='settings/main') d.siteUrl=location.origin+location.pathname;
+    store.set(p,d);
+  }
+  const subs=new Set(), clone=o=>o===undefined?o:JSON.parse(JSON.stringify(o));
+  const depth=p=>p.split('/').length;
+  const sDoc=p=>({exists:store.has(p),id:p.split('/').pop(),data:()=>clone(store.get(p)),metadata:{fromCache:false}});
+  const sCol=c=>({docs:[...store.keys()].filter(k=>k.startsWith(c+'/')&&depth(k)===depth(c)+1).sort().map(k=>({id:k.split('/').pop(),data:()=>clone(store.get(k))})),metadata:{fromCache:false}});
+  const fire=s=>s.cb(s.kind==='doc'?sDoc(s.path):sCol(s.path));
+  let q=false; const emit=()=>{ if(q) return; q=true; setTimeout(()=>{ q=false; subs.forEach(fire); },0); };
+  const sub=(kind,path,cb)=>{ const s={kind,path,cb}; subs.add(s); setTimeout(()=>subs.has(s)&&fire(s),0); return ()=>subs.delete(s); };
+  const doc=p=>({ id:p.split('/').pop(), get:async()=>sDoc(p),
+    set:async d=>{ store.set(p,clone(d)); emit(); }, update:async d=>{ if(!store.has(p)) throw {code:'not_found'}; store.set(p,{...store.get(p),...clone(d)}); emit(); },
+    delete:async()=>{ store.delete(p); emit(); }, onSnapshot:(cb)=>sub('doc',p,cb), acquire:async()=>({acquired:true}), release:async()=>{} });
+  const collection=c=>({ doc:id=>doc(c+'/'+id), onSnapshot:(cb)=>sub('col',c,cb),
+    add:async d=>{ const id='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); store.set(c+'/'+id,clone(d)); emit(); return doc(c+'/'+id); } });
+  const db={doc,collection};
+  const user={ id:async()=>'demo-visitor', canEdit:async()=>true, can:async()=>true };
+  const downloads={ save:async({filename,data})=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type:'text/plain'})); a.download=filename; document.body.append(a); a.click(); a.remove(); } };
+  return { use:async n=>({db,user,downloads})[n]||null };
+})();
+</script>
+<div id="nbi" role="img" aria-label="A Northbound Web creation"><div class="nbi-stage">
+  <div class="nbi-logo" aria-hidden="true"><i class="nb-sun nbi-sun"></i><i class="nb-main nbi-main"></i></div>
+  <i class="nb-word nbi-word" aria-hidden="true"></i>
+  <div class="nbi-foot"><div class="nbi-cap">A <b>Northbound Web</b> creation</div><div class="nbi-prog"></div></div>
+  <div class="nbi-skip">Tap to skip</div>
+</div></div>
+<script>
+(function(){var el=document.getElementById("nbi");if(!el)return;
+ var gone=false;function done(){if(gone)return;gone=true;if(el.isConnected)el.remove();}
+ var still=false;try{still=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}
+ function skip(){if(gone)return;if(still){done();return;}el.classList.add("go");setTimeout(done,700);}
+ el.addEventListener("click",skip);document.addEventListener("keydown",function k(){skip();document.removeEventListener("keydown",k);});
+ if(still){el.classList.add("still");setTimeout(done,1600);return;}
+ el.addEventListener("animationend",function(e){if(e.animationName==="nbiLift")done();});
+ setTimeout(done,5300);})();
+</script>
+
+<div class="wrap">
+  <div class="topbar"><span class="eyebrow" id="biz">Maths tutoring</span><span class="eyebrow" id="who"></span></div>
+  <div class="tabbar" id="tabbar" hidden><nav class="tabs" id="tabs" aria-label="Tutor sections"></nav></div>
+  <p class="status" id="status" role="status" aria-live="polite" hidden></p>
+  <main id="app"></main>
+  <footer class="nbw" aria-label="A Northbound Web creation"><span class="nbm" aria-hidden="true"><i class="nb-sun"></i><i class="nb-main"></i></span><span>A <b>Northbound Web</b> creation</span><span class="ver" id="ver">v3.1.2</span></footer>
+  <p class="fine">Demo: apart from Rochelle’s name, every family, number and bank detail here is made up. Bookings you make only last until you close or refresh the page.<br>Fine print: the Northbound intro and the extra Northbound branding will be removed before the page goes live.</p>
+  <div class="pv" id="pv" role="group" aria-label="Preview as" hidden><span>Preview</span><button type="button" data-m="tutor">Tutor view</button><button type="button" data-m="student">Student view</button></div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2,'0');
+  const iso = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const parse = s => { const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
+  const toMin = t => { const [h,m]=t.split(':').map(Number); return h*60+m; };
+  const fromMin = m => pad(Math.floor(m/60))+':'+pad(m%60);
+  const at = (date,min) => { const d=parse(date); d.setMinutes(min); return d; };
+  const addDays = (d,n) => { const x=new Date(d); x.setDate(x.getDate()+n); return x; };
+  const todayIso = () => iso(new Date());
+  const longDay = s => parse(s).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  const shortDay = s => parse(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+  const dayName = s => parse(s).toLocaleDateString('en-GB',{weekday:'long'});
+  const fmtT = m => { const h=Math.floor(m/60), mm=m%60; return (h%12||12)+(mm?':'+pad(mm):'')+(h<12?'am':'pm'); };
+  const money = p => '£'+(Math.round(p)/100).toFixed(2).replace(/\.00$/,'');
+  const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const STAGES=[['enquiry','Enquiry'],['trial','Trial'],['active','Active'],['paused','Paused'],['finished','Finished']];
+  const el = (tag, cls, text) => { const e=document.createElement(tag); if (cls) e.className=cls; if (text!=null) e.textContent=text; return e; };
+  const show = (id, msg) => { const e=$(id); if(!e) return; e.textContent=msg||''; e.hidden=!msg; };
+  const sleep = ms => new Promise(r=>setTimeout(r,ms));
+  const rid = () => 'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const REFCH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const genRef = prefix => { const a=new Uint8Array(5); crypto.getRandomValues(a); return prefix+'-'+[...a].map(x=>REFCH[x%REFCH.length]).join(''); };
+  const cleanPhone = p => { const d=(p||'').replace(/[^0-9]/g,''); return d.startsWith('0') ? '44'+d.slice(1) : d; };
+
+  // ---------- defaults (placeholders, editable in Settings) ----------
+  const TERMS_DEFAULT = "Lessons are confirmed once your bank transfer arrives. Please use the reference shown so your payment can be matched.\nUnpaid lessons are released {release_hours} hours before they start.\nYou can move or cancel a lesson on this page up to {cancel_hours} hours before it starts. After that, please message {tutor}; late cancellations may still be charged.\nIf you cancel in time after paying, the payment can be moved to another lesson or refunded.";
+  const DEF = {
+    tutorName:'Your tutor', businessName:'Maths Tutoring', tagline:'Patient one-to-one maths tutoring, GCSE and A level.',
+    whatsapp:'', email:'', siteUrl:'', bank:{name:'',sort:'',acct:''}, refPrefix:'MATHS',
+    lessonTypes:[
+      {id:'t1',name:'Online lesson',minutes:60,pricePence:3500,mode:'online',link:'',location:'',description:'One-to-one by video call.',active:true},
+      {id:'t2',name:'In-person lesson',minutes:60,pricePence:4000,mode:'in-person',link:'',location:'',description:'One-to-one at the tutor’s home or yours.',active:true},
+      {id:'t3',name:'Trial lesson',minutes:30,pricePence:1500,mode:'online',link:'',location:'',description:'A short first session to meet and see where to start.',active:true}],
+    weekly:[{day:1,start:'16:00',end:'20:00'},{day:2,start:'16:00',end:'20:00'},{day:3,start:'16:00',end:'20:00'},{day:4,start:'16:00',end:'20:00'},{day:6,start:'09:00',end:'13:00'}],
+    stepMin:30, bufferMin:15, noticeHours:24, weeksAhead:8, cancelHours:24, releaseHours:24, holidays:[], onlineOpen:true, templates:{}, terms:TERMS_DEFAULT
+  };
+  const TPL = {
+    booking_received:{label:'Booking received',channel:'whatsapp',subject:'',body:"Hi {parent}, thanks for booking {student}'s {lesson} on {day} {date} at {time}.\n\n{payment_line}\n\nYou can see, move or cancel your lessons here: {link}\n\n{tutor}"},
+    payment_confirmed:{label:'Payment confirmed',channel:'whatsapp',subject:'',body:"Thanks {parent}, payment received for {student}'s lesson on {day} {date} at {time}. It's confirmed. See you then!\n\n{tutor}"},
+    reminder:{label:'Lesson reminder',channel:'whatsapp',subject:'',body:"Hi {parent}, just a reminder that {student}'s maths lesson is tomorrow ({day}) at {time}.{online_line}\n\nNeed to change it? {link}\n\n{tutor}"},
+    cancelled:{label:'Cancellation',channel:'whatsapp',subject:'',body:"Hi {parent}, {student}'s lesson on {day} {date} at {time} has been cancelled. You can book another time here: {link}\n\n{tutor}"},
+    rescheduled:{label:'Lesson moved',channel:'whatsapp',subject:'',body:"Hi {parent}, {student}'s lesson is now on {day} {date} at {time}. See all your lessons here: {link}\n\n{tutor}"},
+    unpaid_release:{label:'Unpaid slot released',channel:'whatsapp',subject:'',body:"Hi {parent}, I hadn't received payment for {student}'s lesson on {day} {date} at {time}, so the slot has been released. Just reply here if you'd still like it and I'll check it's free.\n\n{tutor}"},
+    welcome:{label:'Welcome email',channel:'email',subject:'Welcome to {business}',body:"Hi {parent},\n\nWelcome, and thank you for booking with me.\n\nYou can see, book, move or cancel lessons here: {link}\n\nPayment is by bank transfer to:\n{bank_block}\nPlease use the reference shown on each booking.\n\nAny questions, just reply to this email or message me on WhatsApp.\n\n{tutor}"},
+    summary:{label:'Lesson summary',channel:'email',subject:"{student}'s lesson summary, {date}",body:"Hi {parent},\n\nHere's a summary of {student}'s lesson on {day} {date}:\n\n{summary}\n\n{tutor}"},
+    hello:{label:'Quick message',channel:'whatsapp',subject:'',body:'Hi {parent}, '},
+    hello_email:{label:'Quick email',channel:'email',subject:'{business}',body:'Hi {parent},\n\n\n\n{tutor}'}
+  };
+
+  // ---------- state ----------
+  const st = { settings:{}, days:{}, mine:{}, paid:{}, allDocs:[], customers:[], sent:{}, tab:'book', loaded:false,
+    flow:{typeId:null, month:null, date:null, min:null, moveId:null}, form:{}, f:{}, openCust:{}, search:'', stage:'', showPast:false, setDraft:null, done:{} };
+  let db=null, downloads=null, uid=null, editor=false, canWrite=true, dirty=false, isTutor=false, mode='tutor';
+  const NUM=['stepMin','bufferMin','noticeHours','weeksAhead','cancelHours','releaseHours'];
+  const S = () => { const s=st.settings||{}; const o={...DEF, ...s, bank:{...DEF.bank,...(s.bank||{})}, lessonTypes:(s.lessonTypes&&s.lessonTypes.length)?s.lessonTypes:DEF.lessonTypes, weekly:s.weekly||DEF.weekly, templates:s.templates||{}}; NUM.forEach(k=>{o[k]=+o[k]||DEF[k]}); return o; };
+  const tn = () => { const n=S().tutorName; return (!n||n==='Your tutor')?'the tutor':n; };
+  const types = () => S().lessonTypes.filter(t=>t.active!==false);
+  const typeOf = id => S().lessonTypes.find(t=>t.id===id);
+  const onHoliday = date => (S().holidays||[]).some(h=>date>=h.from && date<=h.to);
+
+  // ---------- binding helpers (keep typed values across re-renders) ----------
+  const inp = (obj,key,attrs={}) => { const i=el('input'); Object.assign(i,attrs); if(attrs.id) i.id=attrs.id; i.value=obj[key]??''; i.oninput=()=>{obj[key]=i.value}; return i; };
+  const ta = (obj,key,attrs={}) => { const i=el('textarea'); Object.assign(i,attrs); i.value=obj[key]??''; i.oninput=()=>{obj[key]=i.value}; return i; };
+  const sel = (obj,key,opts) => { const s=el('select'); opts.forEach(([v,l])=>{ const o=el('option',null,l); o.value=v; s.append(o); }); s.value=obj[key]??opts[0][0]; obj[key]=s.value; s.onchange=()=>{obj[key]=s.value}; return s; };
+  const lab = (text, ctl, opt) => { const l=el('label'), t=el('span',null,text); if(opt) t.append(document.createTextNode(' '), el('span','opt',opt)); l.append(t, ctl); return l; };
+  const btn = (text, cls, fn) => { const b=el('button','btn '+(cls||''),text); b.type='button'; if(fn) b.onclick=fn; return b; };
+  const link = (text, cls, href) => { const a=el('a','btn '+(cls||''),text); a.href=href; a.target='_blank'; a.rel='noopener'; return a; };
+  const armed = (text, armedText, cls, fn) => { const b=btn(text,cls); b.onclick=async()=>{ if(b.dataset.a){ b.disabled=true; await fn(); } else { b.dataset.a='1'; b.textContent=armedText; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.a; b.textContent=text; } },4000); } }; return b; };
+  const copyBtn = (getText, label='Copy') => { const b=btn(label,'quiet small'); b.onclick=async()=>{ const t=typeof getText==='function'?getText():getText; try{ await navigator.clipboard.writeText(t); b.textContent='Copied'; }catch{ b.textContent='Select and copy'; } setTimeout(()=>b.textContent=label,1800); }; return b; };
+  const pill = (t,c) => el('span','pill '+(c||''),t);
+
+  // ---------- messages ----------
+  function tplOf(kind){ const base=TPL[kind]||{label:kind,channel:'email',subject:'',body:''}; const o=S().templates[kind]||{}; return {...base, subject:o.subject??base.subject, body:o.body??base.body}; }
+  function bankBlock(){ const b=S().bank; const l=[b.name&&'Name: '+b.name, b.sort&&'Sort code: '+b.sort, b.acct&&'Account: '+b.acct].filter(Boolean); return l.length?l.join('\n'):'(bank details to follow)'; }
+  function fill(text, it, cust){
+    const s=S(), first=((cust?.parent||it?.parent||'').trim().split(/\s+/)[0])||'there'; const typ=it?typeOf(it.typeId):null;
+    const owed=it?Math.max(it.pricePence-(st.paid[it.ref]?.pence||0),0):0;
+    const v={ parent:first, student:it?.student||'your child', lesson:it?(it.typeName||'lesson').replace(/\s*\(.*\)$/,'').toLowerCase():'lesson',
+      day:it?dayName(it.date):'', date:it?parse(it.date).toLocaleDateString('en-GB',{day:'numeric',month:'long'}):'', time:it?fmtT(it.min):'',
+      price:it?money(it.pricePence):'', ref:it?.ref||'',
+      payment_line: it && owed>0 ? 'To confirm it, please transfer '+money(owed)+' to '+(s.bank.name||'me')+', sort code '+(s.bank.sort||'(to follow)')+', account '+(s.bank.acct||'(to follow)')+', reference '+it.ref+'.' : "It's all confirmed.",
+      online_line: it && it.mode==='online' && (it.meetLink||typ?.link) ? '\nJoin here: '+(it.meetLink||typ.link) : '',
+      summary:it?.summary||'', link:s.siteUrl||'(booking page link)', tutor:s.tutorName==='Your tutor'?'':s.tutorName, business:s.businessName, bank_block:bankBlock() };
+    return text.replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m).replace(/\n{3,}/g,'\n\n').trim();
+  }
+  const waHref = (phone,text) => { const n=cleanPhone(phone); return 'https://wa.me/'+(n||'')+'?text='+encodeURIComponent(text); };
+  const mailHref = (to,subj,body) => 'mailto:'+(to||'')+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+
+  // ---------- data: lessons ----------
+  const ownerItems = owner => owner===uid ? st.mine : ((st.allDocs.find(d=>d.id===owner)||{}).items||{});
+  function allLessons(){ const out=[]; for (const d of st.allDocs) for (const [id,it] of Object.entries(d.items||{})) out.push({...it,id,owner:d.id}); return out.sort((a,b)=>(a.date+fromMin(a.min)).localeCompare(b.date+fromMin(b.min))); }
+  const myLessons = () => Object.entries(st.mine).map(([id,it])=>({...it,id,owner:uid})).sort((a,b)=>(a.date+fromMin(a.min)).localeCompare(b.date+fromMin(b.min)));
+  const endOf = l => at(l.date,l.min+l.minutes);
+  const isPast = l => endOf(l)<=new Date();
+  const isPaid = l => !!st.paid[l.ref];
+  const custOf = owner => owner.startsWith('c_') ? st.customers.find(c=>c.id===owner.slice(2)) : st.customers.find(c=>(c.uids||[]).includes(owner));
+  const lessonsOfCust = c => allLessons().filter(l=>l.owner==='c_'+c.id || (c.uids||[]).includes(l.owner));
+  function lessonState(l){ if(l.status==='cancelled') return ['Cancelled','grey']; if(l.status==='released') return ['Released','bad']; if(isPaid(l)) return [isPast(l)?'Done':'Confirmed','ok']; return ['Awaiting payment','warn']; }
+
+  // ---------- availability ----------
+  const overlaps = (blocks,s,e,buf) => blocks.some(b=>s<b.e+buf && e+buf>b.s);
+  function slotsFor(date, minutes, ignoreId){
+    const s=S(), out=[]; if(onHoliday(date)) return out;
+    const d=parse(date), now=Date.now(), blocks=((st.days[date]||{}).blocks||[]).filter(b=>b.id!==ignoreId);
+    const limit=addDays(new Date(),s.weeksAhead*7);
+    if (d>limit) return out;
+    for (const r of s.weekly) if (+r.day===d.getDay() && r.start && r.end)
+      for (let m=toMin(r.start); m+minutes<=toMin(r.end); m+=s.stepMin){
+        if (at(date,m).getTime() < now+s.noticeHours*3600e3) continue;
+        if (overlaps(blocks,m,m+minutes,s.bufferMin)) continue;
+        out.push(m);
+      }
+    return out;
+  }
+  async function withLock(date, fn){
+    const ref=db.doc('days/'+date);
+    for (let i=0;i<4;i++){
+      const r=await ref.acquire({holder:uid||'tab', ttlMs:4000});
+      if (r.acquired) return fn(ref);
+      await sleep(500);
+    }
+    return 'busy';
+  }
+  const addBlock = (date,block,buf,ignoreId) => withLock(date, async ref=>{ const s=await ref.get(); const blocks=((s.exists&&s.data().blocks)||[]).filter(b=>b.id!==ignoreId); if(overlaps(blocks,block.s,block.e,buf)) return 'taken'; await ref.set({blocks:[...blocks,block]}); return 'ok'; });
+  const dropBlock = (date,id) => withLock(date, async ref=>{ const s=await ref.get(); const blocks=((s.exists&&s.data().blocks)||[]).filter(b=>b.id!==id); await ref.set({blocks}); return 'ok'; });
+  async function readItems(owner){ const s=await db.doc('bookings/'+owner).get(); return {...((s.exists&&s.data().items)||{})}; }
+  async function saveItems(owner,items){ await db.doc('bookings/'+owner).set({items}); }
+  async function patchItem(owner,id,patch){ const items=await readItems(owner); if(!items[id]) return; items[id]={...items[id],...patch}; await saveItems(owner,items); }
+  async function placeLesson(owner, item, buf){
+    const r=await addBlock(item.date,{id:item.id,s:item.min,e:item.min+item.minutes},buf);
+    if (r!=='ok') return r;
+    try{ const items=await readItems(owner); items[item.id]=item; await saveItems(owner,items); return 'ok'; }
+    catch(e){ try{ await dropBlock(item.date,item.id); }catch{} throw e; }
+  }
+  async function cancelLesson(owner,l,by){
+    await patchItem(owner,l.id,{status:'cancelled',cancelledBy:by,cancelledAt:new Date().toISOString()});
+    try{ await dropBlock(l.date,l.id); }catch{}
+  }
+  async function moveLesson(owner,l,date,min,by,buf){
+    const r=await addBlock(date,{id:l.id,s:min,e:min+l.minutes},buf,l.id); if(r!=='ok') return r;
+    await patchItem(owner,l.id,{date,min,movedAt:new Date().toISOString(),movedBy:by});
+    if(l.date!==date){ try{ await dropBlock(l.date,l.id); }catch{} }
+    return 'ok';
+  }
+  const canChange = l => l.status==='booked' && at(l.date,l.min).getTime()-Date.now() > S().cancelHours*3600e3;
+
+  // ---------- family: booking page ----------
+  const cap = t => t ? t[0].toUpperCase()+t.slice(1) : t;
+  function termsText(){ const s=S(), k={release_hours:s.releaseHours, cancel_hours:s.cancelHours, tutor:tn()}; return (s.terms||TERMS_DEFAULT).replace(/\{(\w+)\}/g,(m,x)=>x in k?k[x]:m); }
+  function privacyText(){
+    const s=S(), who=tn(), contact=[s.whatsapp&&('WhatsApp '+s.whatsapp), s.email].filter(Boolean).join(' or ');
+    return ['Only '+who+' can see the details you give here: your name, mobile number and email, the student’s name and year group, and your lessons and payments.',
+      'They are used to arrange lessons, send reminders and keep the business accounts. They are not shared with anyone else.',
+      'Lesson and payment records are kept for as long as the law requires for accounts. Everything else can be deleted whenever you ask.',
+      'To see, correct or delete your details, message '+who+(contact?' ('+contact+')':'')+'. If you have no lessons booked, you can also delete them yourself below.',
+      'This is a demo page: nothing you enter is stored or sent.'];
+  }
+  function stepHead(n,text){ const h=el('div','step'); h.append(el('b',null,n+'.'), el('h3',null,text)); return h; }
+  function viewBook(root){
+    const s=S(), f=st.flow, ts=types();
+    const head=el('header','hero'); head.append(el('p','eyebrow','One-to-one maths tuition'), el('h1',null,s.businessName), el('p','lede',s.tagline));
+    const facts=el('div','facts'); const fact=(k,v)=>{ const d=el('div','fact'); d.append(el('span',null,k), el('b',null,v)); facts.append(d); };
+    if (s.tutorName && s.tutorName!=='Your tutor') fact('Your tutor',s.tutorName);
+    if (ts.length){ fact('Lessons from',money(Math.min(...ts.map(t=>t.pricePence)))); const modes=new Set(ts.map(t=>t.mode)); fact('Where',modes.size>1?'Online or in person':modes.has('online')?'Online':'In person'); }
+    fact('Payment','Bank transfer'); head.append(facts); root.append(head);
+    if (!st.loaded){ root.append(el('p','skel','Loading free times…')); return; }
+    if (!db){ root.append(el('p','warnbox','Sign in to Claude to see free times and book.')); return; }
+    if (!s.onlineOpen && !editor){ root.append(el('p','warnbox','Online booking is closed at the moment. Please message '+tn()+' to arrange a lesson.')); bookFooter(root); return; }
+    const mine=myLessons().filter(l=>!isPast(l)&&l.status==='booked');
+    if (st.justBooked){ const l=myLessons().find(x=>x.id===st.justBooked); if(l) root.append(answerBox(l)); }
+    const others=mine.filter(l=>l.id!==st.justBooked);
+    if (others.length){ const box=el('section','section'); box.append(el('h2',null,'Your lessons')); others.forEach(l=>box.append(familyLesson(l))); root.append(box); }
+    const flow=el('section','section'); flow.id='flow'; root.append(flow);
+    const ml=f.moveId?mine.find(l=>l.id===f.moveId):null; if (f.moveId && !ml) f.moveId=null;
+    flow.append(el('h2',null,ml?'Move a lesson':'Book a lesson'));
+    if (ml){ flow.append(el('p','muted','Moving '+(ml.student?ml.student+'’s ':'')+(ml.typeName||'lesson').toLowerCase()+' from '+longDay(ml.date)+', '+fmtT(ml.min)+'.')); const kb=btn('Keep the current time','quiet small',()=>{st.flow={typeId:null,month:null,date:null,min:null,moveId:null};render();}); kb.style.justifySelf='start'; flow.append(kb); }
+    const tlist = ml ? [typeOf(ml.typeId)||{id:ml.typeId,name:ml.typeName,minutes:ml.minutes,pricePence:ml.pricePence,mode:ml.mode}] : ts;
+    if (ml) f.typeId=ml.typeId;
+    if (!f.typeId || !tlist.some(t=>t.id===f.typeId)) f.typeId=tlist[0]?.id||null;
+    let n=1;
+    if (!ml){
+      const g=el('div','types');
+      tlist.forEach(t=>{ const b=el('button','type'); b.type='button'; b.setAttribute('aria-pressed',String(f.typeId===t.id));
+        b.append(el('b',null,t.name), el('span','price',t.minutes+' min · '+money(t.pricePence)+' · '+(t.mode==='online'?'online':'in person')));
+        if (t.description) b.append(el('span','small muted',t.description));
+        b.onclick=()=>{f.typeId=t.id;f.date=null;f.min=null;render();}; g.append(b); });
+      const w=el('div','stack'); w.append(stepHead(n++,'Choose a lesson'), g); flow.append(w);
+    }
+    const typ=tlist.find(t=>t.id===f.typeId);
+    if (!typ){ flow.append(el('p','muted','No lessons are open for booking yet. Please message '+tn()+'.')); bookFooter(root); return; }
+    // calendar
+    const now=new Date(), td=todayIso(); if(!f.month) f.month=new Date(now.getFullYear(),now.getMonth(),1);
+    const by={};
+    for (let i=0;i<=s.weeksAhead*7;i++){ const d=iso(addDays(now,i)); const c=slotsFor(d,typ.minutes,ml?.id).length; if(c) by[d]=c; }
+    const days=Object.keys(by).sort();
+    if (f.date && !by[f.date]){ f.date=null; f.min=null; }
+    const y=f.month.getFullYear(), mo=f.month.getMonth();
+    const cal=el('div','stack calbox'); const hd=el('div','calhead');
+    const prev=el('button','iconbtn','‹'); prev.type='button'; prev.setAttribute('aria-label','Previous month'); prev.disabled=(y<now.getFullYear()||(y===now.getFullYear()&&mo<=now.getMonth())); prev.onclick=()=>{f.month=new Date(y,mo-1,1);render();};
+    const lastDay=parse(iso(addDays(now,s.weeksAhead*7)));
+    const next=el('button','iconbtn','›'); next.type='button'; next.setAttribute('aria-label','Next month'); next.disabled=(new Date(y,mo+1,1)>lastDay); next.onclick=()=>{f.month=new Date(y,mo+1,1);render();};
+    hd.append(prev, el('h3',null,f.month.toLocaleDateString('en-GB',{month:'long',year:'numeric'})), next); cal.append(hd);
+    const grid=el('div','cal'); ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(d=>grid.append(el('div','dow',d)));
+    const first=(new Date(y,mo,1).getDay()+6)%7; for(let i=0;i<first;i++) grid.append(el('div'));
+    for (let d=1; d<=new Date(y,mo+1,0).getDate(); d++){
+      const key=iso(new Date(y,mo,d)); const b=el('button','day',d); b.type='button'; if(key===td) b.classList.add('today');
+      if (by[key]){ b.classList.add('has'); b.dataset.n=by[key]; b.setAttribute('aria-label',longDay(key)+', '+by[key]+' free time'+(by[key]===1?'':'s')); b.onclick=()=>{f.date=key;f.min=null;render();}; if(f.date===key){ b.classList.add('sel'); b.setAttribute('aria-pressed','true'); } }
+      else { b.disabled=true; b.setAttribute('aria-label',longDay(key)+', no free times'); }
+      grid.append(b);
+    }
+    cal.append(grid);
+    const hint=el('p','small muted', days.length ? 'Days with a number have free times; the number shows how many. All times are UK time.' : '');
+    if (days.length && !days.some(d=>d.slice(0,7)===iso(f.month).slice(0,7))){ const jb=el('button','linkbtn','Next free day: '+longDay(days[0])); jb.type='button'; jb.onclick=()=>{ const p=parse(days[0]); f.month=new Date(p.getFullYear(),p.getMonth(),1); f.date=days[0]; f.min=null; render(); }; hint.append(document.createTextNode(' '), jb); }
+    cal.append(hint);
+    const cw=el('div','stack'); cw.append(stepHead(n++,ml?'Pick a new day':'Pick a day'), cal); flow.append(cw);
+    if (!days.length) flow.append(el('p','warnbox','No free times in the next '+s.weeksAhead+' weeks. Message '+tn()+' and they will find a slot for you.'));
+    if (f.date){
+      const t=el('div','stack'); t.append(stepHead(n++,'Pick a time on '+longDay(f.date))); const tg=el('div','times');
+      slotsFor(f.date,typ.minutes,ml?.id).forEach(m=>{ const b=el('button','slot',fmtT(m)); b.type='button'; b.setAttribute('aria-pressed',String(f.min===m)); b.setAttribute('aria-label',fmtT(m)+' to '+fmtT(m+typ.minutes)); b.onclick=()=>{f.min=m;render();}; tg.append(b); });
+      t.append(tg); flow.append(t);
+    }
+    if (f.date && f.min!=null){ const w=el('div','stack'); w.append(stepHead(n++, ml?'Confirm the move':'Your details')); w.append(ml?moveConfirm(ml,typ):detailsForm(typ)); flow.append(w); }
+    bookFooter(root);
+  }
+  function bookFooter(root){
+    const s=S(), sec=el('section','section terms');
+    const contact=el('div','row');
+    if (s.whatsapp) contact.append(link('Message on WhatsApp','wa small',waHref(s.whatsapp,'Hi'+(s.tutorName&&s.tutorName!=='Your tutor'?' '+s.tutorName.split(/\s+/)[0]:'')+', ')));
+    if (s.email){ contact.append(el('span','mono',s.email), copyBtn(s.email,'Copy email')); }
+    if (contact.childNodes.length) sec.append(el('h3',null,'Questions?'), contact);
+    const t=el('details','plain'); t.id='terms'; t.append(el('summary',null,'Booking terms')); termsText().split('\n').filter(x=>x.trim()).forEach(x=>t.append(el('p',null,x)));
+    const p=el('details','plain'); p.append(el('summary',null,'Your details and privacy')); privacyText().forEach(x=>p.append(el('p',null,x)));
+    if (uid && canWrite && Object.keys(st.mine).length && !myLessons().some(l=>l.status==='booked'&&!isPast(l))){
+      const del=armed('Delete my booking details','Tap again to delete them','danger small',async()=>{ try{ await db.doc('bookings/'+uid).delete(); st.form={}; flash('Your booking details have been deleted.'); }catch{ setStatus('That didn’t work. Please message '+tn()+' instead.'); } });
+      del.style.justifySelf='start'; p.append(del);
+    }
+    sec.append(t,p); root.append(sec);
+  }
+  function familyLesson(l){
+    const c=el('div','lesson'); const [lbl,cls]=lessonState(l);
+    const h=el('div','between'); h.append(el('strong',null,longDay(l.date)+', '+fmtT(l.min)), pill(lbl,cls)); c.append(h);
+    const sub=el('p','small muted'); sub.append(document.createTextNode((l.typeName||'Lesson')+(l.student?' · '+l.student:'')+' · ref '), el('span','ref',l.ref)); c.append(sub);
+    if (!isPaid(l)) c.append(payBox(l));
+    const typ=typeOf(l.typeId), ml=l.meetLink||typ?.link;
+    if (l.mode==='online' && ml && isPaid(l)) c.append(link('Join online lesson','small',ml));
+    if (l.mode!=='online' && (l.location||typ?.location)) c.append(el('p','small','Where: '+(l.location||typ.location)));
+    if (canChange(l) && canWrite){ const r=el('div','row hair'); r.append(btn('Move','small',()=>{ st.flow={typeId:l.typeId,month:null,date:null,min:null,moveId:l.id}; render(); const fl=$('flow'); if(fl) fl.scrollIntoView({block:'start'}); }), armed('Cancel','Tap again to cancel','danger small',async()=>{ try{ await cancelLesson(uid,l,'family'); flash('Lesson cancelled. '+cap(tn())+' can see this.'); }catch{ setStatus('That couldn’t be cancelled. Please try again.'); } })); c.append(r); }
+    else if (!canChange(l)) c.append(el('p','small muted hair','Less than '+S().cancelHours+' hours to go, so changes need a message to '+tn()+'.'));
+    return c;
+  }
+  function answerBox(l){
+    const c=el('section','answer'); const h=el('h2'); h.append(el('span','there','∴'), document.createTextNode('Booked')); c.append(h);
+    c.append(el('p',null,(l.student?l.student+'’s ':'Your ')+(l.typeName||'lesson').toLowerCase()+' is held for '+longDay(l.date)+' at '+fmtT(l.min)+'.'));
+    if (!isPaid(l)) c.append(payBox(l)); else c.append(el('p','okmsg','It’s confirmed.'));
+    c.append(el('p','small muted','Your lessons appear on this page whenever you open it, so you can move or cancel them here.'));
+    const d=btn('Done','quiet small',()=>{st.justBooked=null;render();}); d.style.justifySelf='start'; c.append(d);
+    return c;
+  }
+  function payBox(l){
+    const s=S(), c=el('div','note');
+    c.append(el('p',null,'To confirm it, pay '+money(l.pricePence)+' by bank transfer. Unpaid lessons are released '+s.releaseHours+' hours before they start.'));
+    const b=s.bank;
+    if (b.sort||b.acct){ const dl=el('dl','bank'); const row=(k,v,cv)=>{ if(!v) return; const dd=el('dd'); dd.append(el('span',null,v), copyBtn(cv??v)); dl.append(el('dt',null,k),dd); };
+      row('Name',b.name); row('Sort code',b.sort,b.sort.replace(/\D/g,'')); row('Account',b.acct,b.acct.replace(/\s/g,'')); row('Amount',money(l.pricePence),(l.pricePence/100).toFixed(2)); row('Reference',l.ref); c.append(dl); }
+    else c.append(el('p','small',cap(tn())+' will send bank details on WhatsApp. Your reference is '+l.ref+'.'));
+    return c;
+  }
+  function detailsForm(typ){
+    const f=st.flow, F=st.form, s=S(); const form=el('form','stack'); form.noValidate=true;
+    if (!F.parent){ const last=myLessons().slice(-1)[0]; if(last){ Object.assign(F,{parent:last.parent||'',phone:last.phone||'',email:last.email||'',student:last.student||'',year:last.year||''}); } }
+    form.append(el('p','small muted',typ.name+' · '+longDay(f.date)+' at '+fmtT(f.min)+' · '+typ.minutes+' min · '+money(typ.pricePence)));
+    const hp=inp(F,'website'); hp.setAttribute('tabindex','-1'); hp.setAttribute('autocomplete','off'); const hl=lab('Leave this empty',hp); hl.setAttribute('aria-hidden','true'); hl.style.cssText='position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden'; form.append(hl);
+    const g1=el('div','grid2'); g1.append(lab('Parent or carer name',inp(F,'parent',{autocomplete:'name',id:'f-parent'})), lab('Mobile number',inp(F,'phone',{type:'tel',inputMode:'tel',autocomplete:'tel',placeholder:'07…',id:'f-phone'}))); form.append(g1);
+    const g2=el('div','grid2'); g2.append(lab('Student’s name',inp(F,'student',{id:'f-student'})), lab('Year group',inp(F,'year',{placeholder:'e.g. Year 10',id:'f-year'}))); form.append(g2);
+    form.append(lab('Email',inp(F,'email',{type:'email',autocomplete:'email',id:'f-email'}),'(optional)'), lab('Anything to know?',ta(F,'note',{maxLength:500,placeholder:'Exam board, topics, what you want to get out of it…',id:'f-note'}),'(optional)'));
+    const err=el('p','err'); err.hidden=true; err.setAttribute('role','alert');
+    const row=el('div','row');
+    if (!canWrite){
+      form.append(el('p','warnbox small','Your access to this page is view-only, so the booking can’t be saved here. Send it to '+tn()+' on WhatsApp instead and they will confirm it.'));
+      const a=el('a','btn wa','Request this time on WhatsApp'); a.target='_blank'; a.rel='noopener';
+      const setHref=()=>{ a.href=waHref(s.whatsapp,'Hi, I’d like to book a '+typ.name.toLowerCase()+' on '+longDay(f.date)+' at '+fmtT(f.min)+(F.student?' for '+F.student:'')+(F.year?' ('+F.year+')':'')+'.'+(F.parent?' My name is '+F.parent+'.':'')); };
+      setHref(); a.onmousedown=a.ontouchstart=a.onfocus=setHref; row.append(a); form.append(row); return form;
+    }
+    const ag=el('label','check'); const cb=el('input'); cb.type='checkbox'; cb.id='f-agree'; cb.checked=!!F.agree; cb.onchange=()=>{F.agree=cb.checked};
+    const agt=el('span'); agt.append(document.createTextNode('I agree to the '), (()=>{ const a=el('a',null,'booking terms'); a.href='#terms'; a.onclick=e=>{ e.preventDefault(); const t=$('terms'); if(t){ t.open=true; t.scrollIntoView({block:'center'}); } }; return a; })(), document.createTextNode(' and to these details being used to arrange lessons.'));
+    ag.append(cb,agt); form.append(ag, err);
+    const sb=el('button','btn primary','Confirm booking'); sb.type='submit'; row.append(sb); form.append(row);
+    form.onsubmit=async e=>{ e.preventDefault(); err.hidden=true; const fail=m=>{err.textContent=m;err.hidden=false;};
+      if (F.website) return;
+      if (!(F.parent||'').trim()) return fail('Please add your name.');
+      if ((F.phone||'').replace(/\D/g,'').length<10) return fail('Please add a mobile number so '+tn()+' can reach you.');
+      if (!(F.student||'').trim()) return fail('Please add the student’s name.');
+      if (F.email && !/^\S+@\S+\.\S+$/.test(F.email)) return fail('That email address doesn’t look right.');
+      if (!F.agree) return fail('Please tick the box to agree to the booking terms.');
+      if (!uid) return fail('Please sign in to Claude to book.');
+      if (myLessons().filter(l=>l.status==='booked'&&!isPast(l)).length>=6) return fail('You already have 6 lessons booked. Cancel one or message '+tn()+' to book more.');
+      sb.disabled=true; sb.textContent='Booking…';
+      try{
+        const item={id:rid(),date:f.date,min:f.min,minutes:typ.minutes,typeId:typ.id,typeName:typ.name,mode:typ.mode,pricePence:typ.pricePence,ref:genRef(s.refPrefix),
+          student:F.student.trim(),year:(F.year||'').trim(),parent:F.parent.trim(),phone:F.phone.trim(),email:(F.email||'').trim(),note:(F.note||'').trim(),
+          status:'booked',source:'online',agreedAt:new Date().toISOString(),createdAt:new Date().toISOString()};
+        const r=await placeLesson(uid,item,s.bufferMin);
+        if (r==='taken'||r==='busy'){ f.min=null; render(); setStatus(r==='taken'?'Sorry, that time has just been taken. Please choose another.':'The calendar is busy. Please try again in a moment.'); return; }
+        st.justBooked=item.id; st.form={parent:F.parent,phone:F.phone,email:F.email,student:F.student,year:F.year}; st.flow={typeId:typ.id,month:null,date:null,min:null,moveId:null}; setStatus(''); render(); window.scrollTo(0,0);
+      }catch(x){ if(x&&x.code==='invalid_argument'){ canWrite=false; render(); } else { fail('The booking didn’t go through. Please try again.'); sb.disabled=false; sb.textContent='Confirm booking'; } }
+    };
+    return form;
+  }
+  function moveConfirm(l,typ){
+    const f=st.flow, w=el('div','stack'); w.append(el('p',null,'New time: '+longDay(f.date)+' at '+fmtT(f.min)+'.'));
+    const err=el('p','err'); err.hidden=true;
+    const b=btn('Move lesson','primary',async()=>{ b.disabled=true; try{ const r=await moveLesson(uid,l,f.date,f.min,'family',S().bufferMin); if(r!=='ok'){ f.min=null; render(); setStatus('Sorry, that time has just been taken. Please choose another.'); return; } st.flow={typeId:l.typeId,month:null,date:null,min:null,moveId:null}; render(); flash('Lesson moved to '+longDay(f.date)+'.'); window.scrollTo(0,0); }catch{ err.textContent='That didn’t go through. Please try again.'; err.hidden=false; b.disabled=false; } });
+    b.style.justifySelf='start'; w.append(err,b); return w;
+  }
+
+  // ---------- tutor: shared draft card ----------
+  function draftCard(d){
+    const t=tplOf(d.kind), c=d.cust, it=d.lesson; const phone=c?.phone||it?.phone||'', email=c?.email||it?.email||'';
+    const card=el('div','card'); const h=el('div','between');
+    h.append(el('strong',null,t.label+' · '+(it?.student?it.student+' ('+(c?.parent||it?.parent||'')+')':(c?.parent||it?.parent||'client'))), pill(t.channel==='whatsapp'?'WhatsApp':'Email',t.channel==='whatsapp'?'ok':''));
+    card.append(h);
+    if (it) card.append(el('p','small muted',it.typeName+' · '+shortDay(it.date)+', '+fmtT(it.min)));
+    const sub=t.channel==='email'?{v:fill(t.subject,it,c)}:null; const subIn=sub?el('input'):null; if(subIn){ subIn.value=sub.v; card.append(lab('Subject',subIn)); }
+    const body=el('textarea'); body.value=fill(t.body,it,c); body.rows=7; card.append(body);
+    if (t.channel==='whatsapp' && !phone) card.append(el('p','small err','No mobile number on file for this client.'));
+    if (t.channel==='email' && !email) card.append(el('p','small err','No email address on file. Add one on the client’s card.'));
+    const r=el('div','row');
+    if(t.channel==='whatsapp'){ const a=el('a','btn wa','Open WhatsApp'); a.target='_blank'; a.rel='noopener'; const upd=()=>{a.href=waHref(phone,body.value);}; upd(); a.onmousedown=a.ontouchstart=a.onfocus=upd; r.append(a); r.append(copyBtn(()=>body.value)); }
+    else { const a=el('a','btn primary','Open email app'); const upd=()=>{a.href=mailHref(email,subIn.value,body.value);}; upd(); a.onmousedown=a.ontouchstart=a.onfocus=upd; r.append(a, copyBtn(()=>body.value,'Copy text'), copyBtn(()=>subIn.value,'Copy subject')); }
+    if (d.key){ r.append(btn('Mark sent','small',()=>setSent(d.key,'sent')), btn('Dismiss','small quiet',()=>setSent(d.key,'dismissed'))); }
+    card.append(r); return card;
+  }
+  async function setSent(key,val){
+    try{ const ref=db.doc('sent/log'); const s=await ref.get(); const keys={...((s.exists&&s.data().keys)||{})}; keys[key]=iso(new Date())+':'+val;
+      const cut=iso(addDays(new Date(),-120)); for(const k of Object.keys(keys)) if(keys[k].slice(0,10)<cut) delete keys[k];
+      await ref.set({keys}); }catch{ setStatus('That couldn’t be saved. Please try again.'); }
+  }
+  function drafts(){
+    const out=[], L=allLessons(), tomorrow=iso(addDays(new Date(),1)), seenWelcome=new Set(), sent=st.sent;
+    for (const l of L){ const cust=custOf(l.owner); const add=(key,kind)=>{ if(!sent[key]) out.push({key,kind,lesson:l,cust,when:l.createdAt||''}); };
+      if (l.source==='online'){ if(l.status==='booked' && !isPast(l)) add('received:'+l.id,'booking_received'); if(!seenWelcome.has(l.owner)){ seenWelcome.add(l.owner); if((l.email||cust?.email)) add('welcome:'+l.owner,'welcome'); } }
+      if (l.status==='booked' && isPaid(l) && st.paid[l.ref].method!=='monthly' && st.paid[l.ref].method!=='manual' && !isPast(l)) add('paid:'+l.id,'payment_confirmed');
+      if (l.status==='booked' && isPaid(l) && l.date===tomorrow) add('reminder:'+l.id,'reminder');
+      if (l.status==='cancelled' && l.cancelledBy==='family' && !isPast(l)) add('cancel:'+l.id,'cancelled');
+      if (l.status==='released') add('release:'+l.id,'unpaid_release');
+      if (l.movedAt && l.movedBy==='family' && l.status==='booked' && !isPast(l)) add('moved:'+l.id+':'+l.movedAt.slice(0,19),'rescheduled');
+    }
+    return out;
+  }
+  const unlinked = () => { const seen=new Set(); return allLessons().filter(l=>!l.owner.startsWith('c_') && !custOf(l.owner) && !seen.has(l.owner) && seen.add(l.owner)); };
+  const awaitingPay = () => allLessons().filter(l=>l.status==='booked' && !isPaid(l) && !isPast(l));
+  const needsCount = () => ({ send:drafts().length, pay:awaitingPay().length, newc:unlinked().length });
+
+  // ---------- tutor: Today ----------
+  function viewToday(root){
+    const s=S(), n=needsCount(), L=allLessons(), td=todayIso();
+    root.append(el('h1',null,'Today'), el('p','meta',longDay(td)));
+    const todo=[]; if(!s.whatsapp) todo.push('Add your WhatsApp number'); if(!(s.bank.sort&&s.bank.acct)) todo.push('Add your bank details'); if(!s.siteUrl) todo.push('Paste your booking page address'); if(s.tutorName==='Your tutor') todo.push('Add your name');
+    if (todo.length){ const c=el('div','card alert'); c.append(el('h3',null,'Finish setting up')); const u=el('ul'); u.style.margin='0'; todo.forEach(t=>u.append(el('li',null,t))); c.append(u, btn('Open Settings','primary small',()=>go('settings'))); root.append(c); }
+    const need=el('div','card'+((n.send+n.pay+n.newc)?' alert':'')); need.append(el('h3',null,'Needs you'));
+    const pl=(c,one,many)=>c+' '+(c===1?one:many); const rows=[[n.newc,pl(n.newc,'new online client to add','new online clients to add'),'customers'],[n.pay,pl(n.pay,'lesson awaiting payment','lessons awaiting payment'),'payments'],[n.send,pl(n.send,'message to send','messages to send'),'send']];
+    if(!(n.send+n.pay+n.newc)) need.append(el('p','muted','Nothing waiting. Nice.'));
+    rows.forEach(([c,t,tab])=>{ if(!c) return; const r=el('div','between'); const left=el('span','row'); left.append(el('span','dot'), el('span',null,t)); r.append(left, btn('Open','small',()=>go(tab))); need.append(r); });
+    root.append(need);
+    const fut=L.filter(l=>l.status==='booked'&&!isPast(l)); const todayL=fut.filter(l=>l.date===td), soon=fut.filter(l=>l.date>td&&l.date<=iso(addDays(new Date(),7)));
+    const sec=(title,list)=>{ const b=el('section','stack'); b.append(el('h2',null,title)); if(!list.length) b.append(el('p','muted','No lessons.')); list.forEach(l=>b.append(lessonRow(l))); root.append(b); };
+    sec('Today’s lessons',todayL); sec('Next 7 days',soon);
+  }
+  function lessonRow(l, opts={}){
+    const c=custOf(l.owner), [lbl,cls]=lessonState(l); const r=el('div','lesson'+(isPast(l)?' past':''));
+    const h=el('div','between'); h.append(el('strong',null,(opts.noDate?'':shortDay(l.date)+', ')+fmtT(l.min)+' · '+(l.student||'Student')), pill(lbl,cls)); r.append(h);
+    r.append(el('p','small muted',(c?.parent||l.parent||'')+' · '+l.typeName+' · '+l.minutes+' min · '+money(l.pricePence)+' · '+l.ref));
+    return r;
+  }
+
+  // ---------- tutor: Customers ----------
+  function viewCustomers(root){
+    const hd=el('div','between'); hd.append(el('h1',null,'Clients'), btn(st.f.newOpen?'Close':'New client','primary',()=>{st.f.newOpen=!st.f.newOpen;render();})); root.append(hd);
+    const un=unlinked(); if(un.length){ const b=el('section','stack'); b.append(el('h2',null,'New online bookings')); un.forEach(l=>b.append(unlinkedCard(l))); root.append(b); }
+    if(st.f.newOpen) root.append(newCustomerForm());
+    const bar=el('div','stack'); const si=el('input'); si.type='search'; si.placeholder='Search name, student or phone'; si.value=st.search; si.id='cust-search'; si.oninput=()=>{st.search=si.value; renderList();}; bar.append(si);
+    const seg=el('div','seg'); [['','All'],...STAGES].forEach(([k,l])=>{ const b=el('button',null,l); b.type='button'; b.setAttribute('aria-pressed',String(st.stage===k)); b.onclick=()=>{st.stage=k;render();}; seg.append(b); }); bar.append(seg); root.append(bar);
+    const list=el('div','stack'); root.append(list);
+    function renderList(){ list.innerHTML=''; const q=st.search.toLowerCase().trim();
+      const cs=st.customers.filter(c=>(!st.stage||c.stage===st.stage) && (!q||[c.parent,c.phone,c.email,...(c.students||[]).map(s=>s.name)].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.parent||'').localeCompare(b.parent||''));
+      if(!cs.length) list.append(el('p','muted',st.customers.length?'No one matches.':'No clients yet. Add one with “New client”, or they appear here when a family books online.'));
+      cs.forEach(c=>list.append(custCard(c))); }
+    renderList();
+  }
+  function unlinkedCard(l){
+    const c=el('div','card alert'); c.append(el('strong',null,(l.parent||'Someone')+' · '+(l.student||'')), el('p','small muted',[l.phone,l.email].filter(Boolean).join(' · ')+' · booked '+shortDay(l.date)));
+    const r=el('div','row'); r.append(btn('Add as client','primary small',async()=>{ try{ await db.collection('customers').add({parent:l.parent,phone:l.phone,email:l.email||'',students:[{name:l.student,year:l.year||''}],stage:'trial',notes:l.note||'',uids:[l.owner],createdAt:new Date().toISOString()}); }catch{ setStatus('Couldn’t save the client.'); } }));
+    if(st.customers.length){ const o={v:''}; const s=sel(o,'v',[['','Link to existing…'],...st.customers.map(x=>[x.id,x.parent])]); s.style.maxWidth='220px'; r.append(s, btn('Link','small quiet',async()=>{ if(!o.v) return; const x=st.customers.find(z=>z.id===o.v); try{ await db.doc('customers/'+x.id).update({uids:[...(x.uids||[]),l.owner]}); }catch{} })); }
+    c.append(r); return c;
+  }
+  function newCustomerForm(){
+    const F=st.f.nc||(st.f.nc={stage:'enquiry'}), form=el('form','card stack'); form.noValidate=true; form.append(el('h3',null,'New client'));
+    const g=el('div','grid2'); g.append(lab('Parent or carer',inp(F,'parent')), lab('Mobile',inp(F,'phone',{type:'tel',placeholder:'07…'})), lab('Email',inp(F,'email',{type:'email'}),'(optional)'), lab('Student name',inp(F,'student')), lab('Year group',inp(F,'year')), lab('Stage',sel(F,'stage',STAGES))); form.append(g);
+    const err=el('p','err'); err.hidden=true; form.append(err, btn('Save client','primary')); form.lastChild.type='submit';
+    form.onsubmit=async e=>{ e.preventDefault(); if(!(F.parent||'').trim()) { err.textContent='Add the parent’s name.'; err.hidden=false; return; }
+      try{ await db.collection('customers').add({parent:F.parent.trim(),phone:(F.phone||'').trim(),email:(F.email||'').trim(),students:F.student?[{name:F.student.trim(),year:(F.year||'').trim()}]:[],stage:F.stage,notes:'',uids:[],createdAt:new Date().toISOString()}); st.f.nc=null; st.f.newOpen=false; render(); }catch{ err.textContent='Couldn’t save. Try again.'; err.hidden=false; } };
+    return form;
+  }
+  function custCard(c){
+    const L=lessonsOfCust(c), up=L.filter(l=>l.status==='booked'&&!isPast(l)), owing=up.filter(l=>!isPaid(l));
+    const d=el('details','card'); d.open=!!st.openCust[c.id]; d.ontoggle=()=>{st.openCust[c.id]=d.open;};
+    const sm=el('summary'); const left=el('div','row'); if(owing.length||drafts().some(x=>x.cust&&x.cust.id===c.id)) left.append(el('span','dot')); left.append(el('strong',null,c.parent||'Unnamed'), el('span','small muted',(c.students||[]).map(s=>s.name).filter(Boolean).join(', ')));
+    sm.append(left, pill((STAGES.find(s=>s[0]===c.stage)||['', 'Enquiry'])[1], c.stage==='active'?'ok':c.stage==='paused'||c.stage==='finished'?'grey':'')); d.append(sm);
+    const body=el('div','stack');
+    const seg=el('div','seg'); STAGES.forEach(([k,l])=>{ const b=el('button',null,l); b.type='button'; b.setAttribute('aria-pressed',String(c.stage===k)); b.onclick=()=>db.doc('customers/'+c.id).update({stage:k}).catch(()=>{}); seg.append(b); }); body.append(seg);
+    const row=el('div','row');
+    if(c.phone) row.append(link('WhatsApp','wa small',waHref(c.phone,'Hi '+((c.parent||'').split(/\s+/)[0]||'there')+', ')));
+    if(c.email){ const t=tplOf('hello_email'); row.append(link('Email','small',mailHref(c.email,fill(t.subject,null,c),fill(t.body,null,c)))); }
+    row.append(btn('Draft a message','small quiet',()=>{ st.f.compose={cid:c.id,kind:'hello'}; go('send'); })); body.append(row);
+    const E=st.f['e'+c.id]||(st.f['e'+c.id]={parent:c.parent||'',phone:c.phone||'',email:c.email||'',notes:c.notes||'',students:(c.students||[]).map(s=>({...s})),monthly:!!c.monthly});
+    const g=el('div','grid2'); g.append(lab('Parent or carer',inp(E,'parent')), lab('Mobile',inp(E,'phone',{type:'tel'})), lab('Email',inp(E,'email',{type:'email'}))); body.append(g);
+    const sw=el('div','stack'); sw.append(el('span','meta','Students')); E.students.forEach((s,i)=>{ const r=el('div','grid2'); r.append(lab('Name',inp(s,'name')), lab('Year group',inp(s,'year'))); sw.append(r); }); sw.append(btn('+ Add student','quiet small',()=>{E.students.push({name:'',year:''});render();})); body.append(sw);
+    body.append(lab('Notes (only you see these)',ta(E,'notes')));
+    const mc=el('label','check'); const cb=el('input'); cb.type='checkbox'; cb.checked=E.monthly; cb.onchange=()=>{E.monthly=cb.checked}; mc.append(cb, document.createTextNode('Billed monthly (their lessons confirm without a transfer)')); body.append(mc);
+    const sv=el('div','row'); const ok=el('span','okmsg'); ok.hidden=true;
+    sv.append(btn('Save changes','primary small',async()=>{ try{ await db.doc('customers/'+c.id).update({parent:E.parent.trim(),phone:E.phone.trim(),email:E.email.trim(),notes:E.notes,students:E.students.filter(s=>s.name.trim()),monthly:E.monthly}); delete st.f['e'+c.id]; flash('Client saved'); }catch{ ok.textContent='Couldn’t save'; ok.hidden=false; } }), ok); body.append(sv);
+    // lessons
+    const ls=el('div','stack hair'); ls.append(el('span','meta','Lessons'));
+    const upc=L.filter(l=>!isPast(l)&&l.status==='booked'), past=L.filter(l=>isPast(l)||l.status!=='booked').slice(-5).reverse();
+    if(!upc.length) ls.append(el('p','small muted','Nothing booked.')); upc.forEach(l=>ls.append(lessonActions(l)));
+    if(past.length){ ls.append(el('span','meta','Recent')); past.forEach(l=>ls.append(lessonActions(l))); }
+    ls.append(addLessonForm(c)); body.append(ls);
+    body.append(el('div','hair')); const del=armed('Delete client and their lessons','Tap again to delete for good','danger small',()=>deleteCustomer(c)); body.lastChild.append(del);
+    d.append(body); return d;
+  }
+  function lessonActions(l){
+    const r=lessonRow(l), a=el('div','row');
+    if (l.status==='booked'){
+      if(!isPaid(l) && !isPast(l)) a.append(btn('Mark paid','small',()=>markPaid(l)));
+      if(isPaid(l) && st.paid[l.ref].method!=='monthly') a.append(armed('Undo payment','Tap again to undo','quiet small',()=>db.doc('paid/'+l.ref).delete()));
+      if(!isPast(l)){ a.append(btn('Move','quiet small',()=>{ const o=st.f['mv'+l.id]; st.f['mv'+l.id]=o?null:{date:l.date,time:fromMin(l.min)}; render(); })); a.append(armed('Cancel lesson','Tap again to cancel','danger small',()=>cancelLesson(l.owner,l,'tutor').catch(()=>setStatus('Couldn’t cancel.')))); }
+      if(isPast(l)){ const o=st.f['sm'+l.id]||(st.f['sm'+l.id]={t:l.summary||''}); a.append(btn('Lesson summary','quiet small',()=>{ st.f['smo'+l.id]=!st.f['smo'+l.id]; render(); })); }
+    }
+    r.append(a);
+    const mv=st.f['mv'+l.id]; if(mv){ const g=el('div','row'); g.append(lab('Date',inp(mv,'date',{type:'date'})), lab('Time',inp(mv,'time',{type:'time'}))); const er=el('span','err'); g.append(btn('Save new time','primary small',async()=>{ const m=toMin(mv.time); const x=await moveLesson(l.owner,l,mv.date,m,'tutor',0).catch(()=>'err'); if(x!=='ok'){ er.textContent=x==='taken'?'That time clashes with another lesson.':'Couldn’t move it.'; return; } st.f['mv'+l.id]=null; render(); }), er); r.append(g); }
+    if(st.f['smo'+l.id]){ const o=st.f['sm'+l.id]; const w=el('div','stack'); w.append(lab('Summary (what you covered, next steps)',ta(o,'t')), el('div','row')); w.lastChild.append(btn('Save and draft email','primary small',async()=>{ await patchItem(l.owner,l.id,{summary:o.t}).catch(()=>{}); st.f.compose={cid:custOf(l.owner)?.id,kind:'summary',lessonId:l.id,owner:l.owner}; st.f['smo'+l.id]=false; go('send'); })); r.append(w); }
+    return r;
+  }
+  async function deleteCustomer(c){
+    try{
+      for (const l of lessonsOfCust(c)) if (l.status==='booked' && !isPast(l)) { try{ await dropBlock(l.date,l.id); }catch{} }
+      try{ await db.doc('bookings/c_'+c.id).delete(); }catch{}
+      for (const u of (c.uids||[])) { try{ await db.doc('bookings/'+u).delete(); }catch{} }
+      await db.doc('customers/'+c.id).delete(); delete st.f['e'+c.id]; flash('Client deleted');
+    }catch{ setStatus('Couldn’t delete the client. Please try again.'); }
+  }
+  async function markPaid(l){ try{ await db.doc('paid/'+l.ref).set({pence:l.pricePence,at:new Date().toISOString(),method:'transfer'}); }catch{ setStatus('Couldn’t record the payment.'); } }
+  function addLessonForm(c){
+    const F=st.f['al'+c.id]||(st.f['al'+c.id]={typeId:types()[0]?.id,date:todayIso(),time:'16:00',repeat:1,student:(c.students||[])[0]?.name||''});
+    const w=el('div','stack hair'); w.append(el('span','meta','Add a lesson'));
+    const g=el('div','grid2'); g.append(lab('Lesson',sel(F,'typeId',types().map(t=>[t.id,t.name+' ('+t.minutes+' min)']))), lab('Student',inp(F,'student')), lab('Date',inp(F,'date',{type:'date'})), lab('Start time',inp(F,'time',{type:'time'})), lab('Repeat weekly for',sel(F,'repeat',[['1','Just once'],...[2,3,4,6,8,12,26].map(n=>[String(n),n+' weeks'])]))); w.append(g);
+    const msg=el('p','small'); w.append(msg);
+    w.append(btn('Add lesson','small',async()=>{ const typ=typeOf(F.typeId); if(!typ||!F.date||!F.time){ msg.textContent='Choose a lesson, date and time.'; msg.className='small err'; return; }
+      const owner='c_'+c.id; let ok=0, clash=[]; const n=+F.repeat||1;
+      for(let i=0;i<n;i++){ const date=iso(addDays(parse(F.date),7*i)); const it={id:rid(),date,min:toMin(F.time),minutes:typ.minutes,typeId:typ.id,typeName:typ.name,mode:typ.mode,pricePence:typ.pricePence,ref:genRef(S().refPrefix),student:(F.student||'').trim(),year:'',parent:c.parent,phone:c.phone||'',email:c.email||'',note:'',status:'booked',source:'tutor',createdAt:new Date().toISOString()};
+        try{ const r=await placeLesson(owner,it,0); if(r==='ok'){ ok++; if(c.monthly) await db.doc('paid/'+it.ref).set({pence:0,at:new Date().toISOString(),method:'monthly'}); } else clash.push(shortDay(date)); }catch{ clash.push(shortDay(date)); } }
+      msg.className='small '+(clash.length?'err':'okmsg'); msg.textContent='Added '+ok+' lesson'+(ok===1?'':'s')+'.'+(clash.length?' Skipped (clash): '+clash.join(', ')+'.':''); }));
+    return w;
+  }
+
+  // ---------- tutor: Bookings ----------
+  function viewBookings(root){
+    const hd=el('div','between'); hd.append(el('h1',null,'Bookings'), btn(st.showPast?'Show upcoming':'Show past','quiet small',()=>{st.showPast=!st.showPast;render();})); root.append(hd);
+    const L=allLessons().filter(l=>st.showPast?isPast(l):!isPast(l)); if(st.showPast) L.reverse();
+    if(!L.length) root.append(el('p','muted',st.showPast?'No past lessons yet.':'No upcoming lessons. Add one from a client’s card, or share the booking page.'));
+    const groups={}; L.forEach(l=>(groups[l.date]||=[]).push(l));
+    Object.entries(groups).forEach(([d,list])=>{ const s=el('section','stack'); s.append(el('h3',null,longDay(d))); list.forEach(l=>s.append(lessonActions(l))); root.append(s); });
+  }
+
+  // ---------- tutor: To send ----------
+  function viewSend(root){
+    root.append(el('h1',null,'To send'), el('p','muted','Nothing is sent for you. Each message opens in WhatsApp or your email app ready to send, then you tap Mark sent.'));
+    const D=drafts(); const sec=el('section','stack'); if(!D.length) sec.append(el('p','muted','No messages waiting.')); D.forEach(d=>sec.append(draftCard(d))); root.append(sec);
+    const cp=st.f.compose, box=el('section','section'); box.append(el('h2',null,'Write a message'));
+    const C=cp||(st.f.compose={cid:st.customers[0]?.id,kind:'hello'});
+    if(!st.customers.length){ box.append(el('p','muted','Add a client first.')); root.append(box); return; }
+    const g=el('div','grid2'); const cs=sel(C,'cid',st.customers.map(c=>[c.id,c.parent])), ks=sel(C,'kind',Object.entries(TPL).filter(([k])=>!['booking_received','payment_confirmed'].includes(k)).map(([k,t])=>[k,t.label])); cs.onchange=ks.onchange=()=>{ C.cid=cs.value; C.kind=ks.value; C.lessonId=null; render(); }; g.append(lab('Client',cs), lab('Template',ks)); box.append(g);
+    const cust=st.customers.find(c=>c.id===C.cid); let lesson=null;
+    if(cust){ const L=lessonsOfCust(cust); lesson=C.lessonId?L.find(l=>l.id===C.lessonId):(L.filter(l=>!isPast(l)&&l.status==='booked')[0]||L[L.length-1]||null); box.append(draftCard({kind:C.kind,lesson,cust,key:null})); }
+    root.append(box);
+    const an=el('section','section'); an.append(el('h2',null,'Announcement'), el('p','small muted','Write once, then send to each family from the list below.'));
+    const A=st.f.ann||(st.f.ann={subject:'',body:'Hi {parent},\n\n\n\n{tutor}'}); an.append(lab('Subject',inp(A,'subject')), lab('Message',ta(A,'body',{rows:6})));
+    an.append(btn('Show family list','small',()=>{A.show=true;render();}));
+    if(A.show){ st.customers.filter(c=>c.stage!=='finished').forEach(c=>{ const r=el('div','lesson'); const done=st.done['ann'+c.id]; r.append(el('strong',null,c.parent)); const row=el('div','row'); const txt=fill(A.body,null,c);
+      if(c.phone) row.append(link('WhatsApp','wa small',waHref(c.phone,txt)));
+      if(c.email){ const a=link('Email','small',mailHref(c.email,fill(A.subject,null,c),txt)); row.append(a); }
+      row.append(copyBtn(txt)); const cb=el('label','check'); const x=el('input'); x.type='checkbox'; x.checked=!!done; x.onchange=()=>{st.done['ann'+c.id]=x.checked;}; cb.append(x,document.createTextNode('Sent')); row.append(cb); r.append(row); an.append(r); }); }
+    root.append(an);
+  }
+
+  // ---------- tutor: Payments ----------
+  function viewPayments(root){
+    root.append(el('h1',null,'Payments'));
+    const aw=awaitingPay(); const sec=el('section','stack'); sec.append(el('h2',null,'Awaiting payment'));
+    if(!aw.length) sec.append(el('p','muted','Nothing outstanding.'));
+    const groups=new Map(); aw.forEach(l=>{ const c=custOf(l.owner); const k=c?'c'+c.id:l.owner; if(!groups.has(k)) groups.set(k,{name:c?.parent||l.parent||'Client',list:[]}); groups.get(k).list.push(l); });
+    groups.forEach(g=>{ const card=el('div','card'); const tot=g.list.reduce((a,l)=>a+l.pricePence,0); const h=el('div','between'); h.append(el('h3',null,g.name), el('span','mono',money(tot)+' due')); card.append(h);
+      g.list.forEach(l=>{ const r=el('div','lesson'); const t=el('div','between'); t.append(el('strong',null,shortDay(l.date)+', '+fmtT(l.min)+(l.student?' · '+l.student:'')), el('span','ref',l.ref)); r.append(t, el('p','small muted',(l.typeName||'Lesson')+' · '+money(l.pricePence)+(l.source==='online'?' · released '+S().releaseHours+'h before if unpaid':'')));
+        const a=el('div','row'); a.append(btn('Mark paid','primary small',()=>markPaid(l)), armed('Cancel lesson','Tap again to cancel','danger small',()=>cancelLesson(l.owner,l,'tutor'))); r.append(a); card.append(r); });
+      if(g.list.length>1){ const all=btn('Mark all '+g.list.length+' paid ('+money(tot)+')','small',async()=>{ all.disabled=true; for(const l of g.list) await markPaid(l); }); all.style.justifySelf='start'; card.append(all); }
+      sec.append(card); }); root.append(sec);
+    const paid=allLessons().filter(l=>isPaid(l)&&st.paid[l.ref].method==='transfer').sort((a,b)=>(st.paid[b.ref].at||'').localeCompare(st.paid[a.ref].at||''));
+    const ms=iso(new Date()).slice(0,7); const total=paid.filter(l=>(st.paid[l.ref].at||'').slice(0,7)===ms).reduce((a,l)=>a+st.paid[l.ref].pence,0);
+    const rec=el('section','section'); const h=el('div','between'); h.append(el('h2',null,'Received'), el('span','meta','This month '+money(total))); rec.append(h);
+    if(!paid.length) rec.append(el('p','muted','No payments recorded yet.'));
+    paid.slice(0,30).forEach(l=>{ const c=custOf(l.owner); const r=el('div','between hair'); r.append(el('span',null,money(st.paid[l.ref].pence)+' · '+(c?.parent||l.parent)+' · '+shortDay(st.paid[l.ref].at.slice(0,10))), el('span','mono',l.ref)); rec.append(r); });
+    rec.append(btn('Export spreadsheet','quiet small',async()=>{
+      const rows=[['Date paid','Amount','Client','Student','Lesson date','Reference']]; paid.forEach(l=>rows.push([st.paid[l.ref].at.slice(0,10),(st.paid[l.ref].pence/100).toFixed(2),custOf(l.owner)?.parent||l.parent,l.student,l.date,l.ref]));
+      const csv=rows.map(r=>r.map(v=>/[",\n]/.test(String(v??''))?'"'+String(v).replace(/"/g,'""')+'"':String(v??'')).join(',')).join('\r\n');
+      await saveFile('payments-'+todayIso()+'.csv','\ufeff'+csv); })); root.append(rec);
+  }
+
+  // ---------- tutor: Settings ----------
+  function viewSettings(root){
+    if(!st.setDraft){ const s=S(); st.setDraft=JSON.parse(JSON.stringify({...s})); }
+    const D=st.setDraft; root.append(el('h1',null,'Settings'));
+    const ok=el('p','okmsg'); ok.hidden=true; const er=el('p','err'); er.hidden=true;
+    const sec=(t,fn)=>{ const s=el('section','card stack'); s.append(el('h3',null,t)); fn(s); root.append(s); };
+    sec('You',s=>{ const g=el('div','grid2'); g.append(lab('Your name',inp(D,'tutorName')), lab('Business name',inp(D,'businessName')), lab('WhatsApp number',inp(D,'whatsapp',{type:'tel',placeholder:'07…'})), lab('Contact email',inp(D,'email',{type:'email'}))); s.append(g, lab('Tagline',inp(D,'tagline')), lab('Booking page address',inp(D,'siteUrl',{type:'url',placeholder:'Paste this page’s link here'}),'(used in your messages)')); const ck=el('label','check'); const c=el('input'); c.type='checkbox'; c.checked=D.onlineOpen!==false; c.onchange=()=>{D.onlineOpen=c.checked}; ck.append(c,document.createTextNode('Online booking is open')); s.append(ck); });
+    sec('Bank details',s=>{ const g=el('div','grid2'); g.append(lab('Account name',inp(D.bank,'name')), lab('Sort code',inp(D.bank,'sort',{placeholder:'00-00-00'})), lab('Account number',inp(D.bank,'acct')), lab('Reference prefix',inp(D,'refPrefix'))); s.append(g); });
+    sec('Lessons and prices',s=>{ D.lessonTypes.forEach((t,i)=>{ const w=el('div','lt'); const g=el('div','grid2'); const pr={v:(t.pricePence/100)}; g.append(lab('Name',inp(t,'name')), lab('Minutes',(()=>{const x=inp(t,'minutes',{type:'number',min:15,step:5}); x.oninput=()=>{t.minutes=+x.value||60}; return x;})()), lab('Price (£)',(()=>{const x=inp(pr,'v',{type:'number',min:0,step:0.5}); x.oninput=()=>{t.pricePence=Math.round((+x.value||0)*100)}; return x;})()), lab('Type',sel(t,'mode',[['online','Online'],['in-person','In person']]))); w.append(g, lab('Description',inp(t,'description')), lab('Online meeting link',inp(t,'link',{type:'url'}),'(Meet or Zoom)'), lab('Where (in person)',inp(t,'location')));
+      const r=el('div','row'); const ck=el('label','check'); const c=el('input'); c.type='checkbox'; c.checked=t.active!==false; c.onchange=()=>{t.active=c.checked}; ck.append(c,document.createTextNode('Available to book')); r.append(ck, btn('Remove','danger small',()=>{D.lessonTypes.splice(i,1);render();})); w.append(r); s.append(w); });
+      s.append(btn('+ Add lesson type','quiet small',()=>{D.lessonTypes.push({id:'t'+Date.now().toString(36),name:'New lesson',minutes:60,pricePence:3500,mode:'online',link:'',location:'',description:'',active:true});render();})); });
+    sec('Weekly hours',s=>{ if(!D.weekly.length) s.append(el('p','small muted','No hours set. Nobody can book.')); D.weekly.forEach((r,i)=>{ const row=el('div','tr'); const ds=el('select'); [1,2,3,4,5,6,0].forEach(d=>{const o=el('option',null,DAYS[d]);o.value=d;ds.append(o);}); ds.value=r.day; ds.onchange=()=>{r.day=+ds.value}; const a=inp(r,'start',{type:'time'}), b=inp(r,'end',{type:'time'}); const x=el('button','iconbtn','×'); x.type='button'; x.setAttribute('aria-label','Remove'); x.onclick=()=>{D.weekly.splice(i,1);render();}; row.append(lab('Day',ds),lab('From',a),lab('To',b),x); s.append(row); });
+      s.append(btn('+ Add a day','quiet small',()=>{D.weekly.push({day:2,start:'16:00',end:'20:00'});render();}));
+      const g=el('div','grid2'); const num=(l,k,opts)=>lab(l,(()=>{const x=sel(D,k,opts); x.onchange=()=>{D[k]=+x.value}; x.value=String(D[k]); return x;})());
+      g.append(num('Start times every',"stepMin",[['15','15 minutes'],['30','30 minutes'],['60','60 minutes']]), num('Gap between lessons','bufferMin',[['0','None'],['10','10 minutes'],['15','15 minutes'],['30','30 minutes']]), num('Stop bookings','noticeHours',[['2','2 hours before'],['12','12 hours before'],['24','The day before'],['48','2 days before']]), num('Show times for','weeksAhead',[['2','2 weeks'],['4','4 weeks'],['8','8 weeks'],['12','12 weeks']]), num('Families can cancel or move until','cancelHours',[['2','2 hours before'],['12','12 hours before'],['24','24 hours before'],['48','48 hours before']]), num('Release unpaid lessons','releaseHours',[['2','2 hours before'],['12','12 hours before'],['24','24 hours before'],['48','48 hours before']])); s.append(g); });
+    sec('Time off',s=>{ const hl=D.holidays.filter(h=>h.to>=todayIso()); if(!hl.length) s.append(el('p','small muted','Nothing added.')); D.holidays.forEach((h,i)=>{ if(h.to<todayIso()) return; const r=el('div','between'); r.append(el('span',null,(h.label?h.label+': ':'')+shortDay(h.from)+(h.to!==h.from?' – '+shortDay(h.to):'')), btn('Remove','quiet small',()=>{D.holidays.splice(i,1);render();})); s.append(r); });
+      const H=st.f.hol||(st.f.hol={from:'',to:'',label:''}); const g=el('div','grid3'); g.append(lab('From',inp(H,'from',{type:'date'})),lab('To',inp(H,'to',{type:'date'})),lab('Label',inp(H,'label'))); s.append(g, btn('Add time off','quiet small',()=>{ if(!H.from) return; D.holidays.push({from:H.from,to:H.to||H.from,label:H.label||''}); st.f.hol=null; render(); })); });
+    sec('Message wording',s=>{ s.append(el('p','small muted','Placeholders in curly brackets are filled in per client: {parent} {student} {lesson} {day} {date} {time} {price} {ref} {payment_line} {online_line} {link} {tutor} {business} {bank_block} {summary}.'));
+      const K=st.f.tk||(st.f.tk='booking_received'); const o={k:K}; const ks=sel(o,'k',Object.entries(TPL).map(([k,t])=>[k,t.label])); ks.onchange=()=>{st.f.tk=ks.value;render();}; s.append(lab('Message',ks));
+      D.templates=D.templates||{}; const cur=D.templates[K]||(D.templates[K]={}); const base=TPL[K]; const tmp={subject:cur.subject??base.subject, body:cur.body??base.body};
+      if(base.channel==='email'){ const i=inp(tmp,'subject'); i.oninput=()=>{tmp.subject=i.value; cur.subject=i.value;}; s.append(lab('Subject',i)); }
+      const b=ta(tmp,'body',{rows:9}); b.oninput=()=>{tmp.body=b.value; cur.body=b.value;}; s.append(lab('Wording',b), btn('Reset to default','quiet small',()=>{delete D.templates[K];render();})); });
+    sec('Booking terms',s=>{ s.append(el('p','small muted','Shown to families before they book. Placeholders: {cancel_hours} {release_hours} {tutor}.')); s.append(lab('Terms (one point per line)',ta(D,'terms',{rows:7}))); const r=btn('Reset to default','quiet small',()=>{D.terms=TERMS_DEFAULT;render();}); r.style.justifySelf='start'; s.append(r); });
+    if (allLessons().some(l=>l.demo) || st.customers.some(c=>c.demo)) sec('Demo data',s=>{ s.append(el('p','small muted','The sample clients and bookings are here to show how the page works. Remove them before real families start booking.')); s.append(armed('Remove demo data','Tap again to remove it','danger small',clearDemo)); });
+    sec('Backups',s=>{ s.append(el('p','small muted','Your data lives on this page. Download a copy now and then and keep it somewhere safe.')); const r=el('div','row'); r.append(btn('Download clients (spreadsheet)','small',exportCustomers), btn('Download full backup','small quiet',exportAll)); s.append(r); });
+    const save=el('div','row'); save.append(btn('Save settings','primary',async()=>{ er.hidden=true; ok.hidden=true; try{ const out=JSON.parse(JSON.stringify(D)); out.weekly=(out.weekly||[]).filter(r=>r.start&&r.end); await db.doc('settings/main').set(out); flash('Settings saved'); }catch{ er.textContent='Couldn’t save. Please try again.'; er.hidden=false; } }), ok, er); root.append(save);
+  }
+
+  async function clearDemo(){
+    try{
+      const L=allLessons().filter(l=>l.demo);
+      for (const d of st.allDocs){ const items=d.items||{}; const keep=Object.fromEntries(Object.entries(items).filter(([,it])=>!it.demo)); if(Object.keys(keep).length===Object.keys(items).length) continue; if(Object.keys(keep).length) await saveItems(d.id,keep); else await db.doc('bookings/'+d.id).delete(); }
+      for (const l of L){ if(st.paid[l.ref]) await db.doc('paid/'+l.ref).delete(); if(l.status!=='cancelled'){ try{ await dropBlock(l.date,l.id); }catch{} } }
+      for (const c of st.customers.filter(c=>c.demo)) await db.doc('customers/'+c.id).delete();
+      flash('Demo data removed');
+    }catch{ setStatus('Couldn’t remove all the demo data. Please try again.'); }
+  }
+  async function saveFile(filename,data){ if(!downloads){ setStatus('Downloads aren’t available in this view. Open the page in a browser to download.'); return; } try{ await downloads.save({filename,data}); }catch(x){ if(x?.code!=='declined') setStatus('The download didn’t save. Please try again.'); } }
+  const csvOf = rows => rows.map(r=>r.map(v=>{ const s=String(v??''); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }).join(',')).join('\r\n');
+  function exportCustomers(){ const rows=[['Parent or carer','Mobile','Email','Students','Stage','Billed monthly','Notes','Added']]; st.customers.forEach(c=>rows.push([c.parent,c.phone,c.email,(c.students||[]).map(s=>s.name+(s.year?' ('+s.year+')':'')).join('; '),c.stage,c.monthly?'Yes':'',c.notes,(c.createdAt||'').slice(0,10)])); return saveFile('clients-'+todayIso()+'.csv','\ufeff'+csvOf(rows)); }
+  function exportAll(){ const data={exportedAt:new Date().toISOString(),version:'3.1.2',settings:st.settings,customers:st.customers,bookings:st.allDocs,paid:st.paid,sent:st.sent}; return saveFile('tutoring-backup-'+todayIso()+'.json',JSON.stringify(data,null,2)); }
+
+  // ---------- shell ----------
+  const VIEWS={book:viewBook,today:viewToday,customers:viewCustomers,bookings:viewBookings,send:viewSend,payments:viewPayments,settings:viewSettings};
+  function go(tab){ st.tab=tab; if(tab!=='settings') st.setDraft=null; render(); window.scrollTo(0,0); }
+  function setStatus(m){ show('status',m); }
+  function flash(m){ setStatus(m); setTimeout(()=>{ const e=$('status'); if(e && e.textContent===m) setStatus(''); },2600); }
+  function renderTabs(){
+    const t=$('tabs'); $('tabbar').hidden=!editor; if(!editor) return; t.innerHTML=''; const n=needsCount();
+    [['book','Booking page',0],['today','Today',0],['customers','Clients',n.newc],['bookings','Bookings',0],['send','To send',n.send],['payments','Payments',n.pay],['settings','Settings',0]].forEach(([k,l,c])=>{ const b=el('button','tab'); b.type='button'; if(st.tab===k) b.setAttribute('aria-current','page'); b.append(document.createTextNode(l)); if(c) b.append(el('span','count',c)); b.onclick=()=>go(k); t.append(b); });
+  }
+  function renderPv(){ const p=$('pv'); p.hidden=!isTutor; document.body.classList.toggle('haspv',isTutor); p.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===mode))); }
+  function setMode(m){ if(!isTutor||m===mode) return; mode=m; editor=(m==='tutor'); st.tab=editor?'today':'book'; st.flow={...(st.flow||{}),date:null,min:null,moveId:null}; setStatus(''); render(); window.scrollTo(0,0); }
+  $('pv').addEventListener('click',e=>{ const b=e.target.closest('button[data-m]'); if(b) setMode(b.dataset.m); });
+  function render(force=true){
+    const app=$('app'); const a=document.activeElement;
+    if (!force && a && app.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type!=='checkbox'){ dirty=true; return; }
+    dirty=false; const s=S(); $('biz').textContent=editor?s.businessName:''; $('who').textContent=editor?'Tutor view':(isTutor?'Student view':''); renderPv();
+    const sy=window.scrollY; app.innerHTML=''; if(!st.loaded && st.tab!=='book') app.append(el('p','skel','Loading…')); else (VIEWS[st.tab]||viewBook)(app); renderTabs(); window.scrollTo(0,sy);
+  }
+  document.addEventListener('focusout',()=>setTimeout(()=>{ if(dirty) render(false); },200));
+
+  // ---------- housekeeping (tutor, once) ----------
+  let housed=false;
+  async function housekeeping(){
+    if(housed||!editor) return; housed=true;
+    try{
+      const rel=S().releaseHours*3600e3, now=Date.now();
+      for (const l of allLessons()) if (l.status==='booked' && !isPaid(l) && l.source==='online' && at(l.date,l.min).getTime()>now && at(l.date,l.min).getTime()-now<=rel){ await patchItem(l.owner,l.id,{status:'released',releasedAt:new Date().toISOString()}); try{ await dropBlock(l.date,l.id); }catch{} }
+      const cut=iso(addDays(new Date(),-7)); for(const d of Object.keys(st.days)) if(d<cut) await db.doc('days/'+d).delete();
+    }catch{}
+  }
+
+  // ---------- boot ----------
+  const soft=()=>render(false);
+  render();
+  (async ()=>{
+    db=await claude.use('db'); const user=await claude.use('user');
+    if(!db){ st.loaded=true; setStatus(''); render(); return; }
+    uid=user?await user.id():null; editor=user?await user.canEdit():false; if(user&&(await user.can('data.write'))===false) canWrite=false;
+    isTutor=editor; if(editor) downloads=await claude.use('downloads'); if(editor) st.tab='today';
+    const timer=setTimeout(()=>setStatus('The calendar can’t be reached yet. It will appear as soon as it connects.'),10000);
+    let gotS=false,gotB=!editor;
+    const ready=()=>{ if(editor&&gotS&&gotB&&st.paidReady) housekeeping(); };
+    db.doc('settings/main').onSnapshot(s=>{ st.settings=s.exists?s.data():{}; if(!s.metadata.fromCache){ clearTimeout(timer); gotS=true; if(!st.loaded){ st.loaded=true; setStatus(''); } ready(); } soft(); },()=>setStatus('The page couldn’t load. Please reopen it.'));
+    db.collection('days').onSnapshot(sn=>{ const m={}; sn.docs.forEach(d=>m[d.id]=d.data()); st.days=m; soft(); },()=>{});
+    db.collection('paid').onSnapshot(sn=>{ const m={}; sn.docs.forEach(d=>m[d.id]=d.data()); st.paid=m; if(!sn.metadata.fromCache) st.paidReady=true; ready(); soft(); },()=>{ st.paidReady=true; });
+    if(uid) db.doc('bookings/'+uid).onSnapshot(s=>{ st.mine=s.exists?(s.data().items||{}):{}; soft(); },()=>{});
+    if(editor){
+      db.collection('bookings').onSnapshot(sn=>{ st.allDocs=sn.docs.map(d=>({id:d.id,...d.data()})); if(!sn.metadata.fromCache){ gotB=true; ready(); } soft(); },()=>{});
+      db.collection('customers').onSnapshot(sn=>{ st.customers=sn.docs.map(d=>({id:d.id,...d.data()})); soft(); },()=>{});
+      db.doc('sent/log').onSnapshot(s=>{ st.sent=s.exists?(s.data().keys||{}):{}; soft(); },()=>{});
+    }
+    if(window.NB_DEMO) setTimeout(()=>setMode('student'),0);
+  })();
+})();
+</script>
+
+<style>
+/* Northbound Web logo artwork (mountain mark, sun, wordmark) as alpha masks, so they take the page's ink and margin colours in both themes. */
+.nb-sun,.nb-main,.nb-word{-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.nb-sun{--m:url("data:image/png;base64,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")}
+.nb-main{--m:url("data:image/png;base64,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")}
+.nb-word{--m:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAvgAAAB7CAQAAACrkDw3AAA0n0lEQVR42u2deZwcRd3/31U9s/fmTgiBcF+BcJ9yCYoCCugTowiCoDyAEvBAQORBH30URQQEEVFAQUDk/HEICHIZ5Igil0qAQEKAhJCDbM69pru/vz+6Z7av2e3Z7Z4sUJ9+iTuTmenqqm996lvfq5RgYGBgYPBBgDZdYGBgYGAI38DAwMDAEL6BgYGBwXsNhffxs6nQK+OsMPjgQBnJN0gUDOlP+1e+wCgEtyZx0wFhU7h1FDqFRpCEO+q6tkSjKvdSKT4vkNjqLPvFTdmW/n6lNklIt7sUFNTwuyqyM81jVMvjV0t/Sa4jmKZfFCqhFV5/1U/2g/Nf1XTn8hOoyvfdHNihT5ZrGS/vqby2SaYzIVmqc+EKJekngAvDXKvRgFN5bdFIKxYOLt2srbxLXReg2jC8W5f3+L0fnttaJ7TvEaUTeKcBC3BwQjPigytd7z+pG5SkVSd8xdHsjdBIC2u4mUdq6Jqx/Be7oRGagFe5gfk5d6xC+QvS+kxjbybSThtNtPiE38NCXuUx7mVJXZYvxX58igk42Ai2P+mUr7mokN6o6GQ+r7OYl1mZS+sUwrYczxYIa3ESfTdW4G8noK9KRadoocAS7uDhjFp1BNNpphdoZAU38NfUz7Ixn2MyXfQyAsW/uYNlmcqXQtiLo5iAw2p/j+pi+3fwdr5OZdJ1sZpeSiznRZ6pqEf1JP2yvCg+ysfYjHGMoblC+F0sYg6P8Vc66tA2hbA+J7MePTTSSCfPci+LU367iWnsSzM92Fj0cndm0ua1bDynsgmaIrCKe7nb19XTfLeF49gVoZsCTbzLPTyW6Twdx2HsQiEwOuFxEhyKWCzgOeYwN8Z8texCI5cW5DgJolNOEcQSBriUIEW5WsK4R9r8f8vn0oIgo+UjcrG8Lv1hrpwv+8koQVRu7dGCTJW3pVZ0yX/kJ3KIjBVE+8+UxaUEaZdHJBsskSmVHh9KD02RZaHfXSb7pPpdLcivI236RabSpQRpkX8Oom865TE5S/aVEZXfyf/y5LhBtpcT5SGx+2ndbLlQPiZNgRmTT3uQqyJ3vlR0iv6wBDlS3NA3X5PRmfWkFuTSSMuuloLoFL+vBfl65LvLZI+MelIJYslFNc3CB+Srso9M9HsudQ9Vu/0o+Y+I9EhJbLGlJCIiX0vxeB7ZdYorvWL737WlV/bKUci83z1dXvM7wxFbbHHEEUdc/3LEEVsc/xMvyfE5ir0lyAkilR6wpRS77MjlhIT8yExbpwXZUXr8sRja1SMiX0q19A/UQ6eEeqhHRG5MMbWVIFqeF0d6/G/2iiuLZGLG/bWFrKr0V6kyguHRLP9dlrY+qnpZzhCdK62GZf9T8rh0+ve2A9JfvmyxK62bJUdUxiCf9mws74otvZW578o8GZuS8K8Ske5ALzuyS0b9qAXZVJb6LfPu4IjIeSn6QgnSLH8XNzCLekTk2xn1oxJkPXm18vvVrrK89eEduV42roUtdBUP/wQmIhQpYGFRwEU4jw/jpnAsNFFE+d/0LkVDjpYsl4ncykVsjuDgorGw0Gi0b9tUaDQWGhcHYRuu4QZG4YYMGVmiGfHb4fVf9LIil/YdVA4um/NHrmW9VH2dNmKjjYbYPQd3CW2ZtKoNifzu6IpLbKARb0dX+rCAokAh82gUJzB6VmjUgmNY/n/tO3kdHISt+RlX0447RBd5Gtkvcjm3sw/N/r2tgPSXL28OerK/J3dxF1vi5Cb7YxlR6TVvfEbTmsL97ZkNJdSzmqYMWzaSVr9VZclxOIvDUvVFC+0+qxUqEtuacYC8CshaIZE1vP/iSxqsxzE8xmkU0nKZrtLxK+kI2bY00MZNHDyAEAvwDksj73b71sM8LPcOW3AX03FwUT519ve8lm+R/QI3sQFOTpkIqyN2+rROZ8u3xx7H3WyREeUL0Ekpsz53MvmdZZH+USzw7csDt8CNPN0C3zOTDQRYRdeg+qaPWr/EzbSmWsAGT/cOE/gDp6ArVK9SyL5wBA+yP05OQdkrKgESZZRSyYwClke8WzKocag2qq8zP6QYKBQFLmdiCh7oZFWsvV2Z9trimiXNI/6N+AU3sxVOGs6p9phrEx7PYSI/Y0K/6VqeO6tUl+hfL6zqbP7OHjiJVF/Ni63ROBzMLKbnpOV3DnGtL7EHtzI2Mx0xuxAyyWiJXFUl2GxgNNIYecfOXNpc3CHIsMbC5lCuoHHIgbDJv9+IhcPuPMJncWAAqo+Gm9pszF0cip2LutNNd+SdXpyUvdkTkQc3I/XCw0qWRdqhcdiIWxkx4Dj1sDZXVlODkhOFhYvDNJ7iW8jACoauuqF1EjWK7TlnwB9tpC3SfVYOJh2FooHf8BPGxEjb9be3yvdhO/7r6NNsyE3MyGVzKwnvOFUvNxY3XcRhJ25g9CAFIYouunFwK33Rd2cncSlwq7ZVZbR0uAlGnnRooCEiXy2xJYAhJyQWYulLfX3W14/BHnUjv2BzLKdktkCGZ20Bh49yL9vhRMheAm0r/x2VrwIOo7iFY3NRd9QQntjKhAaTZ2RyroeFw76cPaieyLLvGmhJNQvdmBKrsXAYw4VcTHGghUunJqxy+NcMDhlwAyQpf29oYuVyISfhRKaUVKz4ig6W0V2xpasI6Vs4aC7l0znaM6ObsORLJ6RxWNgcwjkZmHUEeIun/TtF75xsBNNVWtqAy5ycNB23hsCy6MTTdRy/Pru4FfjLigXTaoQZNOVgyXdZy4HcxviY5Dq+YbAsVbryV1T2Xdq4jq/mIPsqw9HIjvCrp9FpbM7iBOw6sEAtUp08C7WvxLqxmHyHb3JlKG2thtIKkrilVQgFfsNuLO0nVjzbbVj1yOP/4zScSj5wn6tNMZ+5zOdJZlFiIlszmc3YnO1p8z8RFHvNdRzGY1g5tlpQLOVOGgL6lo1NAxMYQQtjmcRIVITcNS5HcRHvDDHGXFB0cjbfYwqdrAlkUGuKrGYUO8a+8y+W0Izt662uTx7Cah5mVk6ELxkV0chn/FZxAz000cEKein6erWN0MaGTKaJzZgcmmwal835JLdnLFsal/H8jlERshZf53yD1/kXC1jNasazIRuxFTv6SVc69CuKy1jBH4d1UqXkWG6lbylXXMZi7umnJ/LPq5CYleUp3qWIRa9vJWmgQAMbsL6fYhpcWhUah+OxOY3efvqtaiz94yKJUb22iPxGlBQSw6y0IJPlbZFKGJgrIp2ZBVf13eVgkVAoXLltS+VEGZv4VNvIz2SVSCgE0vvOvzOM9vUCtaaH7mOLyAX9BGW1yAZymDwsIm7oiRwR+UFmPadkjDT7Mf7eZUmzIGPljUBrHRFZKONzC9wr99C0WA9dnzIsc4wsCsiXIyJzZGSG46cEmSjvBO5hi8hjA35vvFwYkS5bRB6Xpoxj8i1Rcm1sdnr3vUn2k9GxbzTLh+QGcWOy74jIStk945DWDWVZZP4vkIkpwzJ/HnguV0Rc2SnDWHfksSqs5ojIUtm+yr287z4Y+q4tIudmGJY5Up6NzMLnZWTCJ4uyvuwj3/WD0MPP4kpJRL7XX4/pmp18FjYncSF2RLemrsnQG3NJQpEoiyc4hKt41w/EDF7Cy5zJAdwQWcUtHKZyW8zvkL3BQlOMtcqrHNLJQu7hk5wXS/UWPk9rJkYBhbCcLt8hWbZDdwG99MYs/qv9aBwVuLLerhNz7a37jT/9hOU1xUZPh4J/l3IGf0UHtHkN7MzWmUqWxuFLHBfR7h00y/gin+dvdPhhCX1XF09xDIfxz1DrvN8awaW05BpNNFgtVwEqwbKdR3VgjcM4fkFTTT2R5b7Ixk7wI6lAaLlXw6fEIp7ghxzADOb55RXCLtwz2ba6R0IPMvr3mxxZ1ZKf9+ZHI5zINqH7Cw6KKzmUZyj4FvHw5S0Bz3Is50XE3sLhIxyeqXstLgoTfQdp+JKKa9mim3M5PTTsCsV6TMiEMCRE3uWrARjHuMAdFNDOSMT3LPRdKoeCUcQKOgzO1WflWmlVAa00+W5QN3EUoYDi+hBheAn5EzMkfK9wwbkRWnKxeIkjuN4PvVQx2bfQ3MfBPBwxL1k4fChFIEa94MbovzHT3iv0G+R6AFdU4cRkh69kymo6cr/12ahSJk0CTOF5ZhbwKw7lXn9WBuWjjR9SrKYk6n7D0vrTp67ho1UcPm7qIKzBOmub+WxIRAXB4vuczGp0lSA9b6paKM7l4phVVTidlgzda3ZMTDuqCq43mA4ai0t4IBTpLrSzXoZuoehVAjroiIxXeQSlzgv5YFGkmHlbdGRid7BiwMBX4QnejeUSqIx14O+yacga76L5Cx/jKT9ELz5OXkKixXI+z0NYobmtEb7B1FyiiWpHKVdSjcdeRSn/eI6p6sZ2cm1bONhYgDWx0OXyrHVxUFjM4XCOwQ61ROMyjUOrjacelOPVI91fsWFMy08u3JktVQhnsFXogQTNpfwAPaD7yTNTnMltIbG3EHbj+AyFPi64HQNOfW8Ffziiz2m2ydnYZGeWlJW9Q41+ynb3fUv7eYp5tqxlwJxPARazNDD9PKWkJ9O97UZMDyk7LprFfJmFFAbYI3lmn6N4OjRLFC6tfDw3HV9qIkY3MTI/K/ZIUgwkwms/Z48E24XkfnaIjt2zk65+na9ewMofOMffiQezk46FZPVVVxVwt9/BsHDYiutjEdHe5+zc4ii8indfidxPMZezU1rVBIXLWbwaEntB+FyG0QqD0QY8HXEOLlaAMmD991gkBCnjjoklvquUZSsaIm13ct1TemhnZCrpbIylMHZk1jYF7Mr4kGKiEH7MQqyEWRefwRbLmMHKWNzXF2jFyWiWxj0qMoTn7SHL3GSr3/LIGmEslybuA1TOO6C4sbR3wGd3ESx+xpUh5tIoDmG35CVc16AH6gSb1/cS4sTtWKadzmzLrYEdmRjR7xV30J2arl0sXud/Q4OqUezABpnp+HERH5VS8FeEFgsv3ZxhEBNM5tWGolN7FAV/JKpfGkV7bLHozpQWas9V9lpWQDiCjQIzQhAW8GamhL9p6NccFA9zWerATweLp7k1lD5n4bILR2V24KnO1KMiOfsMnBDlWzjsxU8TjgpKGn+daUvs2FjZKWfqeXSEDnZxaOP45L7TqTdaz3K5r4MGPdv/w9djNq+krslyu7hniNpdLN7gipru4KL4M68FxF7hMor9MmtpUyLBSQrdaErM4fIO7394lU5KvoRVvxyEtxNqteRvlFrL2khBvr7Ls6uW2IbzIxt/xZUsT1UhKB1daw6IvXtfTb8uKH7BslCbBOHDwzBZKt/yBQIs5wTmhpY/jcPp/MgPWqjf0hNXstItnC6aN7kz5rrdOzniSNdAkqfynYj1TyOcz84xyle5DZiDjoimC9zOvJrMMQKs4MnQIAqKQzMrHNAYE5DeVP0i7B+xATshqzDv4zNYN2IkTYxhBG20MYIRjGAkIyuv22ljEiPZJlalsB4E00qDH2eVUGScZjZiOncyKaDfuyjmcXVmo+dZ8PcKzFpB4/JijZqk4t9cGiEIxcaZlcVbN56dwe49/sDxoUQl5SuyZ+ZWWDGP2LMb6Q7p+IrJjE/qvUINccgtXMBBHBSgd4VLE9exPx11y9YbzaahB1HA7EFUphRm8sWQLRR2ZTTLMzk7yU7hxo2Phc16fDTydEuZV+cjr1VdcqVVTPH4OH9lLeMpYftBjoIF/nlhnpN9JCXGxIrtFmmMaf1kHD+0Cb/kVdpoYURoIroomtiALRkTKS3nUuC3rMp0ZmwXCqEVNP/mnzVHhCtu53sUQxrgJrSz6n1yzGT6vUeBTXicCzg3xGpeHv8TPJlr/n2Wu+MneZ69KtH3noF0Y94aCuFbjOUtTuPhkBajcZjKVRxDb0BY3ASPclYu24mMjljfoWNQYvoPVjKyIvQK2JD1MyL8OMZUqlxIjPY8s4DNKK4L9a4Ar7AkZw2/KWJPr48NPwk7MVgHcDH3DbbFF1IYPoOepQJ/4TcZSpMCdg4V4BBgFstrXFIEYTGL2TAk+62MGAaEr3LV8OM6c5E2FJdwBDuEKF9o4no+wpuB4yOtYRHskFy/tpN/sFfI+Fdg0tBin3vpBF7mv1kTsv9ZOHyGy3Er66ebQPh2Zo83nvaIPromUuU67ar4GvMi32tnVEYiFl9IJwUMAGHrb/ngk524m4+HnOAKxT24mdmAqwUctkSeel1ZYd1Ul9SUNcIgreVu4l36q3eqI4EE9/Ml3s2QFgSYEqnnDi8PSmJ7YjHezYwbdgYcydAxqhIVA6GE0MFJvBkK1NY4bMaFgYLDSRV/ZRiZvd6MvTsiPeFLQulPT0sv8GdOidSZt3D4Mt+uUL7KtepcMfbrawYRxyIounkjt0HTCcV/G/1I+2AKlEWRFqZwEnfwOPuF7IYuMIfrcxcstU5slYUqscgDX3F6W5PpURTVigfqqjVErVgJP8W9HMrbFDIeu2LsZIKXBrmg2ZGdczMb1ckbUq9iBXFOiysGJToBi7/z5VCki8dq0/lxv8pPMdMnH5qkrEnXukLqzU/Bj87XXM+2nB2qU6lx+QmvcwtFXHSuKQo6ZnHuGnRyRu8Q00TSBpNZwN48RQcNaEr0+nXlC7RRoJ1J/mrsRqzDBa5hce7ekbwT5fIPt+vKPCxzaHsGDezCT/kdr2ReKTNK3MsG1ZdORPYFFQn4zFKe1BBmpJWpnHTFCL8bsLF4mK9zbai1GpfvMJMHKGBTTGC1wjAKhe6ISYdbC+GrqmUAwOJ/2ILp2JVve9bpn/I4b+eu4TeHsir7Nmq1WR+9Fo/NjYaSYnZ3HmB9D+faORR4md+vE53LqYOrqpfhGcnRn6YpETlTgXeJVUI5i6M5hpmZLtgqJlXNGVZfzy62PVoCbfBqQJa1dDpjrv1yW10srmcCF0Ys+cL5vMA7QCvNieM8XLAGidTC76yttILErH5uRVRcvsWrFEI2L5dNuItJKJpypYt4PPuIBOJOM3EmMiUyaF1DOpowzURwInbgslVaR84tcrB4mRNYlOs2lyqlFdw6aPhrqlQ76itHlnS5ibp3IXOjlKpC9ipUhC5cVC58spRgsyH3cGKmB6CsiSktGwyKeIqR0FaNw+yM9m1hc5HUJE8tsV8rZlqpp5otwDs26SJuCu3INMJO3EpbzLKQt+WCQQSCB+leI7xdG+F3VT031Av1/zxLQjYvjc1u/BjJOe9xeSgeyKsOt/6ghP5A1g+E0QmwLLPD1lXVU6R0xParExI8XCz+wSd4Mkd3bd9Td8VO6+yug4ZfStCXogWHkzJtdYLMWplPxuRokS4/FLnkH8sdLhvtWfLdQGVGhzau4MMZ5W8rYF6obS6w66D2paNCc8ZLQXohN29Rd6qgDYFQQEa1Ei/5+Ai8Bf2cmPPWZl/OA1awMtY/bq61dGoz8mwfaI+gWB0LSalq0vHSOVb0o0W5WDzLSdyKFRCbAjbHcS+35roWPs8bbBlYy1ys5ACkAYXrcFQkZewdlmck9O4QLHkaxT2cwlt1igIuxRbo3jrctzFmQ57DD1lLG924uPQExthL8RMsRrGWqZybcyGreE6mYgVfZw4TaKWDtSg0RQpoXGwUBVqYyjS2QwfirCwcLC7hEJZkFPD4aiwHZb+awyk1LhNDlYEExbxMEvySD9hLT/gtsSKNqzLzLAxU3NtF8zpH8QCtgTEs4PA1HufWhGqppVwXo7T7IoVDC4dFnrUjuYZTIbWNVcdqctzFpZwRsOR7n7mI1blFfbgoFvMUW0QeZOygzrecnBCouTbXQ8zVgNs4hWIxP+MXlCJV+/MNhowKsluHPEIiy/ZT3JDqm/fyFSZmcNZvLT1kMYfrBvjUbVzO7pzKoYHnsnDYiRl8L4O9mgDP0cHoUPz8jkzhHzUuJ8K+oYXJO/XYyWhRimfdNCWENFJ1DxU+mnNlpmfa6gHH+Un+jwtC8q8QLuLFhJa4w6KilQI2ZpvI0y1I5jKdmrKi4ZAumh/wSKgoq0aYzB1snnFhoXB7n4vR5CHomsq7KmAsm8Za+RKSkRFFJx6+EA3mi0cdL+Wr7MtFlOp4zqikikLP966em7OIldBLwauIxYgaHYHZGFNaGeWbbXTVAM2l3Mc0rg4V6FAIR9CQgSVfgFd5KVQGwKGJ/WqUfZfxzIj99qJM5qxnIlwVaiOsH0mWrE5w43Iui1dIsbRfyFURSz5M5k/smaD25hnKnT5dVTia9oCEeQmbpaQFvJA6ZC5aD9wr0X8Cj7JJQFfwctTypYm/0kVzICFCOIDTubDGCXVGJKfVYg13kc/pTYLiNW6h2T97yMLGoch0JkQOctH8jdewckglqk37VnU5slmFXnXi4A5wZ8H1vUn1PqOpySdt6ZdMLbr5JvuzVWhOjGEUSzLoMQubB9g7Eid0NL+kJ/WIaRyOZuvIgeaKFzLrqVUsZutQa1qZwKsDjJdCGMeHQp4FRW+/NeGHbidPzr84gw34RITVNqt7XE46k47GZWtmBOaDYOHwp+TIxULq9aYh9llBM5+TuCVQoKCaFS9Lo84L3MaxoQdUnMtNLEypFVs4fJpvhXQuF80z/Duz4mlOxLlmcQUXE69zeFdAW1W4jOUmDsytvEMtuzm37vuKJQMSanlhWAPDsmS0YKNYw3/YKqThjmGjzKz4T0So2mVnzuVcrFQEoXHYgrMi55tp5vFwJiYKQePwVsTCbLE7j6cwucxgw4ipblksIzjbEsTJT7CK43mU7SKUX+8wzDQSp1AU+BGjQ0X7NP/gL7WWR7ZS3N7F4kG+HMm8zbdbFMIv6AqYXjQOIzk7oaBpNbqfxEV+7H6w4+7O9Zi3RiwaKrE5FhYF7uXySKSTw1S+Xlf7dFI563VTWqGYejHtWQdlttL2SdRSrBBa2Tozt95/IqG6Codz+BxOCke2RihyDZNikv5L5mdkzFTAnNg7/834fhVBDWzI10ItEODZGvYuAzttSZWR7WKxlBmsjlUUZdgVgyvg8A2mhzL0FYo/0hk4RikV4ac/TOQOflM3B6On4z/HMyGa0rjM4FTsASnbwqHAL9ks1EUOihe4PkM3jJNgEnAq1VjKsfiK7/JU5LQalzM5LHbcTH21bV1Xc06teYvOOjmSUVIvFEUmxZ6vK6M2KBbzQKzukeJiplDys+Gry76LcAn7hqTLRbGM/5cpnS2JGR225ZO4/bRP4/IZxkR2L3BvxgpkKfUxMTP5BqouGSmDPUhGAyV2ixxC5aJYyF3VJLb6EYd2au1Q8V2e6/dETck4vdzhwZjQC5dwJu24Ce7Qsn3VwmF9/sB/RYoYgOJylmYY9V5KyPKL0oagWMV36Iy4uBq5gi3rrOUPZL4jlygdBukCk3Wwne5NkRusKCDsxLYRg2NHJklNZfn4LWtix1ZvwB18CBtJTELzPEcOzfySUyJ7AUFxN29mGnMyL8Yswv+wMaWE1nlnhdkcyLkR4oK5PJL5MeZp1UrN77i9DqbN2gm/nPPhUmAat9Me8YYpruPNasZpnVrMrFDMfVhg3uVkFvfTOT2xQw+HqmvdwPzQlsU7yvoCHmYKDg4SSmyysBAcHPbmIT4XIVMHiwe4MdMkJzfmMmmssj+ayfkRHd9hQ24MuKXrj6acCV9VwjKJZJGqzGpbDnWHJrEl3AlIVPDqi9IRSjTyQ9pChA8LMzvm0EXzJBdGvFWe4+5hTkdh41aSwFRA9l125X5mRDJPPPPFJRnKmoviCR6OnCIFW3A3kyn5Cllf33lu+IO4g3ERs4ni5gxPC/N+sSnlwZVePszJPNQv5Ts5q13taJppDaVs6kpW9xTu5nY2ipzBYPFvLqlugNI1BRZWF8KnOZ4VVa1tvRmWRy6fJHQSa2OeA4fd+Ru/4nDaQ6ULHBxa+SK38BDbRk6ycbB4iZMjv0Yu1SEl8VmuYG5IrCwcduPMXD0K/VfLLNZBw1cpDo3J+5DsWlSMxazGwU4o19xXKKOFz3A/B0dOXIYX6czMDS8oLuaBSFKexqWZi3icbzMlcDKX17pmpnMjj7J/hO69aKcfZBis4LVvLd+LRNcoXHbgb/wfOwTmpYtDgX25mDsYGQmiUCzi6ox9f42xo3P6f453Oa3fVEyVq8R1MB+XTtaGDMEuRXbju9zDUxyCG+k1WMrJLKk+noUaCL9/S/79fJfLQjU0s6sTkeRJf5BLOSeU9qWwcBnLV/kq/+QRZrGYToRmxrEDn2KPhIqUgkUnJ/NGxlmtktIMIWiW8WN+G6i87U3f/2E2t9UlGj9c3VSts7JQ1rAt56yAKRxBF70s97WscpFARSMFCmzAVPZhL18BCp8fdnfNxf36l/3VfJ5ZbB2iby8XeW/25gzu5h5eZTk27azP7nzOPxwjKvsOBX7I5RlLmbcL+TPTIkmZLhvzXU7hTv7CK6xE0cZUTmB/ipGzwrxXP+f1jFtWjCWA9SdLXj2r87ioCqtl7etyI7+8Nccz2/e8tCF00c5W7MyW7EJbpafDuxKLc3mqXy5LrFGlBPmjiNjiwRWRN2VTQbRU+4YWS34R+I4EvrtYNu/nu4O5lGhplXsS7xd8xw68csQWN/RZR1zplc9m3DZLkAPF9Z9d/Db+wP+X+KXFkh9HnsQRkfkyIeOWJY/0aJnr37F854Uyxv+3fC5LkGMD9/Se/aIUT6sEKcq/Iu19VhoybK8SZJwsCLUvLdzId0oi8kdpzLgvtSD7yLIE6Xcq7/TKElkoqwKzwk2YJ9dJQVTmI61EyVbycqx9ToBRVsnqSl9F22aLyEKZKCpD6fck/aXAqLoiskgm9Cs5Wory+4R+9t45q+qcrr1tE+S5GiTOrjKel0mh/z5LZ9IRwMbuZ3MjCA7n8kid6r8IsJZTeDKWpOTpXa5v17UCr+IVKTWKc7k1Bz1aajpS3eGHPBjJ7nPZmKtpqoO23RjzLziZmuDS7oG6U+vbFvU3OEkk+Dj6L66fNqYjJxqs4af0ZK4LWjzBsayMzTZdsdgXGc8k2n0Ph4rIvjc3ruWUfmf1UHYhc/gSXTHDU7l1inba0Li+v01Fns7mfN7JvHhB7UZbocTXmVkHVksyVLqRlpdNdBILTPFG+GbODBS5rNFw0xiLMukZ0Oa1iunMSnBzqBwMEy6KN/kEP0EnBIV6bqtyR5VfhUnWopcvcEFyvGrmxdOsfqdHF8fwYuyQtcM5OxZPlD2xFSM5CWmLXQ319KFoGTA3tQmqAdbJAdgq0TCjKu7RaOK9ZiWf5fkcgpYdNH9mf2YlUJHyjU7iBxVaCcemaIQfcCJrckrxc7B4ihNZEWtfX+skoSy417a1TOeyHCrFJp3zIAMuXSs4lpdyj9exE46N0ZHloOyEV7F0P00nMziO7oHGU1ctMxT1Z68eUAMTLDo4hdWxyatyO7x3JecwgzexqhzakeytdlBYvMbR3IhKiMjIZ73uX2NbwoxYuJ3DORyee0x+0glFeSfPETtxKb2UuAkndOU/frXJsqdQ2JzG/TlRhYvFv5jOo1i+nhx/Ap0ghZ5+uJST+D52jhndDpo/8FlexEqIolKB0tLhEyMslvIF7srFexW2BXh1f+wUHom3OI6VCSqJ1EXiBpIzRYG3OYFfpUlS0wNUl+v74e4USQsOFs/xU3RkUuYVYOhtoX/FPtwcCD+Tfg0tDmDRw1Xsz+25aPd9p+UE79yQItXj0pAu6CXx/JJNMj1CgwTHfSH3Q8FJCDqTQcpIMZaTW6iDkacWY56nUHRwOjfkmJLoYLGQQ/mtryenkX3PtHMPB/BbdM4FPFwsHuJj3OdnAQzUOs/o+jLTuSt0uBIZhhs3DqJejYvF04msZmUsN1LDZ71FXmGxlis5kJvSVcDSVTRneNcXIdev+O2mylLzzo35fxQqpxM5uJkeZ0fCYSELOI6jecjfLir/rq7fiVJ5rXwr4pUcwEksymkyCtBdmYKun1PbPKCWr7iQpylgVwLXhF424nyKucbkF2kMBBfauCyhO9clRoDRgXFy/FK4pDzzrNUf23LobUvmRp4eev3MjYGvPjl3EV/GHK7kAC6ryZczOC26h5P4NDexuiL7bijssdxGr11dXMNhfJbZMfrKq32LOJJvsjDQuugZZuXWaV7je3ycx9A5mBQVMIpR/qiWbeENqeTcRXMxN1EIBeGqTIOX17IqwLhuFSlzKzzmLfILuYyDOJk56JSWiqpRAEdGokZOSxkH4cU43BbyIN8v6+Ua9eH5pQtynNwh8/rxdK+VeXKvTK9EEuQX+TJK/hCJTzhqwBgUJchUeT7W6vulMbfeU4K0y98id/xxRtEH/Y3Xh2RR6J4r5fAUT6kEaZSHIu29UYoZR+ko+Z0MDu/I4/IbObzyS3lf5XvsKb+XudJdtV2rZY7cK58IzRjq1r7t5DKZLaWqrVsms+RHslGObVOCtMkNkfteI1aqcVKCjJEHIpEyn8psnihBTovE3VRHjyyQZ+Uq+W/ZqhKzmPJOSqqviNPYhx4UzZSYyX2pD0hQCC18nK1poAfo4WmeoyvXDaSqaOsT2J1D2YGRjKTop5GvYCHP8xyzeYt3/bwAJ+cCbwWOYGfm08r+NHEH16boP4WwCV9mU0YwjtfpYWve5XyeynnzvTVfZE+ExUAnL3ALS+tQr3MfPkkz72IxBodnuY/lKft2Z77D1vTSgaKXJ7mWhZm2VyFszEnswyrmYzESTScr6cRGUaTou9CsitOsRAmhm1d4lkX+8Y2qTmn5qqKtj2YzprANU9iAsShW0I1LiYXM4nHmscaX/fpWiCnPzXZ2ZBqHshmFis9mJfOYy6M8yJuUKtkE+c3KEUxjF5roZmNa+BN/4N0aWG0MR3IQDh2MZy1/4fbMEuq8tLDPsxOr6aaJZhrQFGikEYduuulhDZ24wBJe4S06fJ+qri2WSUleXcs6iaNwK9v+dkZS8As2rWBpIMaoHslM4R4opN6ilttWpIk1CC1IRoW3Brbkq3VSlGywZqjRlFhdk+VzMDbf3kHJSv3InkjiVRntjEPRQTfiB1TXT/b7b91kNqHZDxx1Wc7rlXOkdc657kSi5qwaTc3lOa384xJZ57UyB3Hmb3+Er0PuNHdIZ4JKXbtBEoPndCWatX7DoSq18WUQZFGuwi11Wyq9VtdnvHQsyX9wy2k+RFG+h64ct6JSO+tlHVKASix3XV/Zr21meocY1afX+gJrZRCSU54n5eMS3VzPUSYUv6ZiASGD6i+17heq3AL/1CDpJI+2yKDSfmQQ3x1aqpG8h8Y3/0o6KjDh5D0m/cFlUYZV2+IHe8p7YlYGv1ffeZnhnd6vhG9gYGBgUOejLgwMDAwMDOEbGBgYGBjCNzAwMDAwhG9gYGBgYAjfwMDAwMAQvoGBgYGBIXwDAwMDQ/gGBgYGBobwDQwMDAwM4RsYGBgYGMI3MDAwMDCEb2BgYGBgCN/AwMDAwBC+gYGBgYEhfAMDAwMDQ/gGBgYGhvANDAwMDAzhGxgYGBgYwjcwMDAwMIRvYGBgYGAI38DAwMDAEL6BgYGBgSF8AwMDAwND+AYGBgYGhvANDAwMDAzhGxgYGHxwUDBdYJCJ4qAQ3AE+pZAUCogM+KnBQaEAAVQ/n8rr7n0tqP99DQzKImikzCADIhOfrt1+qdytUG61z7gpF4bBLElujU+T/V7aHXDRdA3tGxjCNxju2IIpzOGVqmTpvd9M1wC/szmb8TxLc2ljI+OxKIU0bVW5XIo00suCAds4eLQzFg1oNEIDzaxhLUVG4rKQZTkuNwYGhvANMtDtQTib0xnHW3yRmVUJa1u+zQ7cw4/oTdTyFYpjOY9JPMWJzM6U+BTC0ZzKFjRTQgcMKypg6rHQOLzEaTxVw34g7f134FT2YUMsf4ERNBY2JTRF4B2e5U5+D1g4RrAMcoKYy1yDv5Qgo2WhiJRE5N8yxn8v+pmx8qJ4+KYgOvY7WpCDxRERR0TOSvzMUNo4Tt6WNHBE5LpM7+7dvyCPpbr/NTIm47uby1yBy0TpGAwVPSzHReEylX0SIr80it3ZFpsSwlcY5dvyozuFD6MpAS5vZL4LGU0rDm7FNRp1kQZf9+bQR02sj4Ptz7o+Pcv1L4cSvbgcz985IqF/DAwwYZkG636DqOnkTj+6BvZOpCrhIAQoAluyY0K0igvsgQCal/hzv67dwaCI9o0pwmLWoBC66aGXEiVsv5UlepjNdTn0k4uNhfbNOaWK50D7l0WRBhQ2W/BbphhVzAATlmkwTPF7TmMkNvAhJGKBVjhszdEoLMDF4iPMjBC+xmVT9vAXgjtZlbkdu51G/+6/5aeMYCRCp0+6+G0Dh14W8faA8TSD93bAUk5lHmMQShTQgE0rYxjBJzkYC5tx/JzDsY371sAQvsFwg4viNe7jKAB2YgteC7k8FcJnWB8X7dPeEfyUzhidHU07DhbCgzkYNFRFY36Iueugl2w6/QXnbW6p8pnLeJCDAGFvNmA+2hC+AcakYzAMZehOQOMwkiOJmnMUBwR8RsIOHBQgYE+/n8Ap/mdf5vkUKVy1oreyYxiPpohVMaaUTSqW/14+1nOHtf5yN4aN0RT8O/ZdjcDNfsxQGxOMWBkYwjdgWNrx4e+862ukR9AYcDoqhNHsgPLt1+Ci+UTISaqAKUxCUMDvWImVuW5bwvVb2uA7Sd3Q5eD470lO86yRcjZAU+COfZeNYjYOFi6KhgHygQ0MDOEbsK6MOm9xv/9qZ3YOkJUG9mU9HBSvcK3/L59gTCQSZS/AxmI5t2busGUYGDE1zf6z6ypzTlCsquxsbCNWBobwDYarFLlch2DhUGTfCuErXJr4BuAAf+RsetE4TGZaRfYULo2+B0B4mDcyTnqKL0+66qVy3geV/6crBiQdMOq4HEARB80aluS87BlgnLYGKuWUV4FJnPT+YMig7MRUGZNMMEYkrwJdLvA4s9kOB4vJgbu6TGUvX84eZjGLmYwgfJE/+o5bhcs0dkSwUDyUegwGGykzBzfXBYWqblsPy3ktsQUOn+I8f4Se5606E35yr6thbUasPcPUwBB+JAFePiBlzrKefhad3Ml2KGAfipR8MlfsQTM2BRbxIoq5TEah2IvtmYWFi6D4AmBT5G3+ktMY9BHap3iLBppw6QlQh2DRzVt05Lav6PEJdH2+wLOMQtPjx+EX0IxkX75CEy4F4HJKOe9zon1jirYZwueD53wczUa0+FNT/LjxuNHLooECQolebMDyo7gtLAoUq/y268eeJEWglIACDjZF//sKq/JJi4bAr5apq8/a243jt9jxx1PRQAOdrMJFIRRpRbOa+SzKUeO6g9NpxmUXjuI6f/kU9gccLJ6mA7iJA9A4FJnKLBQah3Hs7pPhtczPqZJMwS9aBidwPGAFcm7xLeglXuRbzMyFah16/WccwTXYWP7Sq2K9aPNLbq9rDL4gtDOGNlwcFAUsP46pUOEHp99wV++TXkk4iT23Ckirl/VQwErYPehQAK23BDmUsH13vvKjm0p00olLAcHx09eswDyLZnl3oWnnZZaYzAZD+EHN9xi+zySafAGTSlJOUhnbst7mBNxwKoOpp8i+UBL+dHBZxq/5fi7GAkHxHA/waWwa+CTX+Zb9qRwMWCieBArczfeZiIvFwVyNgwY+ygR/YZ2ZmxHBrhCB+L2hEso77MrJzCR/J7e33Cj/v/jJagVA0cP1lOpWQE0hbMl3+AgjafLp0vMoqGEdJWQjFZVIBYJ8owuOAhxcFFczw9CcIfw+sdecyuYIqoqOHrcgqoSIC0lt/+8vG7M2i6VK/LZU8kj7vAQTOIvrI4lR2Rl1HP7Ep9HALjTRjQWcyihsCsznZmAki5jJkSjgY0zmLVwa+QrgUqCDObkZ1UrYlcDIakurBsbnZDtXgZmmA07toJ7s7cZauYojcxmjavgaXxrQVq4GtKVLDfIuNfpdot/Uld60UtxNIygOoiUh3c8QPh/cSJMGbJyYCA3GMTh4h5MaggNLYkuHxJaSJibxWm5GnefopYjLZhzA/bi0sK/fit8wH4tVwJ84EguXkXyWixE+wt5+O+/hzdxorlAZV0UvRRTQBQi2v08rsJYF/LoOFemXMI9WCriAppURLGcJGzDZN0nswk3sR3fdyGksLr1VmCC5DSpX92o1Z6uKOcBricwqplDkDOHzwSkBZvM0O7/v+2Muc3PSYQV4hVfZDpsiX2Mm3WzBFkCBEn9GIdjAoyxgQxw007icXg6jARsLm1/jDnm57X8hdbH4FZfRwgi6WQmVJCzBYi1LEMhpySmHZL7DR5lNA9o3B7YzgndZyQSO52tsgGCzK1/h53UpraAQ7mc6Te/7OT6X1SbU1RB+cDr+L8+wCQW/iG2BBr++ocaqaIiKEmvp9HcCgvJdtgroxWIC4/3JowPmFPGdT+UptpbV9Pp5nTa9CI2MohXLdy4W/C1+2cnrlc/1zE2qUtlRIsUDVvnlwKj8jqBpoIkCrbRRYDZXszA3wtd0cg/boRE+zv48wAE0UqLA67ziE57ibR7mOAC2Yz3eZFf//dk8DblZrh0c/7n/yst1j2IKEn4XS0MlmHv8k66WcAE38ms+CQjfZybP1sGs4wI38hZ7siGNrKFIG90IbWhcXLrp9X1V4nurNBbNtPiSptG+jdzBrshs3697n5TKKHjLay82pchYWzT4sl/w55aFRYkeeit9R2AWFWnwS3U00BiYa47/X28W21iMpMRcbvRNZobwDSq615V8cM6fzQfXcxot2BT4ME/wFf+Of6LbJy+Nwy18EQuXUWyKy07+cvlInUIRW9BVXKKSowZoVTwIDbSzLFZezpuLC/ga+9GOwwi+zLPUywH6KI9+YGa5IXyDWEXF/kVFDTm9Iyn6R2p2faX7jITczORIqYLiRZ5hPwTYhZOZgkuRxVwR0ij/xmtsiY3mQPaiEQcLh3vrlOjT6B/Wsu5ky4mkwEmFeAu8znN8GEHYpo4EVQ6oVKmSCYVoymBaklUDumPzUFkkd8k3hP8eXf+dYZwnOPw1HC9S50n289OvdkZw0dzH3IpOLWhW8yBbooATK3kDL/H3Ok3J0jqRrRJrUnqSOv2lc00dDzQfWu6xvAc0bKPbm1o6BrngX75UtTHBt/M+HdMBb6CbAsKkShng+1mdq5PSCqTmsE4KzHUHaD2eBaBQWPTSyhSf6N82omRgCN9guNtIX2SNbyAQX75mhwwYLoqneMLPpRQ/Tjpvg45VMaOtiVWij146l3nW5PfPcjqw/FCA4D29PdAFbIKDhWKWKZBsYAjfgGFeKPk/3OP/pfzTsP4V0as18FCgioviWWaRt0GnTJ5rcOiNVaMPXnm0o4Gx/l+rWYGDnVAPfxzXcYp/TMyj3LoOPA0GGBu+gUEttOpwBdMo+pm+wuV0JETfzPLLKni4je6ciwmU/CR8uIS7cGmnENiDKN8DUcRiKbfzRA7zrMHPC92Tu3mdkSg/NNPxAwub2IPJfkaAw/fpqmOurcEHZ4Iab4ZBxkGfDTzGHr6O/wa70BFxPiqEdp5gqh8XspZ9eSFHetO4bMk/GZGyVtE8DuTNDB2mCqGFZ9gmsRQfoWwBb1E4g4sM3RsYDd+A90DOci+PsScO0MDfEvR7L1Lnz2yPDRS5lv/kar7w0p1cvxakGyhFoeirqtP3aiIjMo+Q6aUTwUbHkssk4LS1gAWcy+9NipCBseEbvFdwB2/TQANd3FrV9XgziyhSZBE/w8ndPbmUx9EUKdBAo381Bf4bfPVSxsePCAqbh1A0UKBQuX/5vk000UgDFsv4GXv4dG8I38CYdAzeI5jKpxAe5Jl+NPcd2Z8SM3mpLvrsBA5me4ReCjSiKGH7kTvlOjvtjKeRBVzFCzm0qJ0PsxttfiEOhY1FkW7W0oNDN6tZymxe801QBgaG8A3elyUejPkiXMrX9IaBIXyD9xhxqSqne9X2meyLG/S30JTPFnZzun/S0qZClXyMbm9gCN/AwMDAwDhtDQwMDAwM4RsYGBgYGMI3MDAwMIRvYGBgYGAI38DAwMDAEL6BgYGBwfDH/wfWAYxYY7TUlgAAAABJRU5ErkJggg==")}
+</style>
+
+</body></html>
